@@ -46,7 +46,7 @@ public abstract class EntityAIAttackRangedBow_BowPlusMixin<T extends EntityMob &
             at = @At("RETURN")
     )
     private boolean spartanCombat_vanillaEntityAIAttackRangedBow_isBowInMainhandCustom(boolean original){
-        return original || ModLoadedUtil.isSpartanWeaponryLoaded() && SpartanWeaponryUtil.isHoldingSpartanCustomBow(this.entity) || spartanCombat$customBowProfile != null;
+        return original || ModLoadedUtil.isSpartanWeaponryLoaded() && SpartanWeaponryUtil.isHoldingAnySpartanRanged(this.entity) || spartanCombat$customBowProfile != null;
     }
 
     @ModifyExpressionValue(
@@ -54,8 +54,8 @@ public abstract class EntityAIAttackRangedBow_BowPlusMixin<T extends EntityMob &
             at = @At(value = "FIELD", target = "Lnet/minecraft/entity/ai/EntityAIAttackRangedBow;moveSpeedAmp:D")
     )
     private double spartanCombat_vanillaEntityAIAttackRangedBow_updateTaskCustomMoveSpeed(double original){
-        if(ModLoadedUtil.isSpartanWeaponryLoaded() && SpartanWeaponryUtil.isHoldingSpartanCustomBow(this.entity)){
-            return original / SpartanWeaponryUtil.getMaxRangeVelocity(this.entity.getHeldItemMainhand());
+        if(ModLoadedUtil.isSpartanWeaponryLoaded() && SpartanWeaponryUtil.isHoldingAnySpartanRanged(this.entity)){
+            return original / SpartanWeaponryUtil.getMaxVelocity(this.entity.getHeldItemMainhand());
         }
         else if(spartanCombat$customBowProfile != null){
             return original / spartanCombat$customBowProfile.getVelocity();
@@ -68,8 +68,8 @@ public abstract class EntityAIAttackRangedBow_BowPlusMixin<T extends EntityMob &
             at = @At(value = "FIELD", target = "Lnet/minecraft/entity/ai/EntityAIAttackRangedBow;maxAttackDistance:F")
     )
     private float spartanCombat_vanillaEntityAIAttackRangedBow_updateTaskCustomAttackDistance(float original){
-        if(ModLoadedUtil.isSpartanWeaponryLoaded() && SpartanWeaponryUtil.isHoldingSpartanCustomBow(this.entity)){
-            return (float) (original * SpartanWeaponryUtil.getMaxRangeVelocity(this.entity.getHeldItemMainhand()));
+        if(ModLoadedUtil.isSpartanWeaponryLoaded() && SpartanWeaponryUtil.isHoldingAnySpartanRanged(this.entity)){
+            return (float) (original * SpartanWeaponryUtil.getMaxVelocity(this.entity.getHeldItemMainhand()));
         }
         else if(spartanCombat$customBowProfile != null){
             return original * spartanCombat$customBowProfile.getVelocity();
@@ -82,8 +82,8 @@ public abstract class EntityAIAttackRangedBow_BowPlusMixin<T extends EntityMob &
             constant = @Constant(intValue = 20, ordinal = 2)
     )
     private int spartanCombat_vanillaEntityAIAttackRangedBow_updateTaskCustomAttackDelay(int constant){
-        if(ModLoadedUtil.isSpartanWeaponryLoaded() && SpartanWeaponryUtil.isHoldingSpartanCustomBow(this.entity)){
-            return SpartanWeaponryUtil.getFireDelayTicks(this.entity.getHeldItemMainhand());
+        if(ModLoadedUtil.isSpartanWeaponryLoaded() && SpartanWeaponryUtil.isHoldingAnySpartanRanged(this.entity)){
+            return SpartanWeaponryUtil.getDrawSpeedTicks(this.entity.getHeldItemMainhand());
         }
         else if(spartanCombat$customBowProfile != null){
             return spartanCombat$customBowProfile.getDrawTime();
@@ -91,27 +91,27 @@ public abstract class EntityAIAttackRangedBow_BowPlusMixin<T extends EntityMob &
         return constant;
     }
 
-    @Inject(
-            method = "updateTask",
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/monster/EntityMob;resetActiveHand()V", ordinal = 1)
-    )
-    private void spartanCombat_vanillaEntityAIAttackRangedBow_updateTaskResetWeaponState(CallbackInfo ci){
-        if(ModLoadedUtil.isSpartanWeaponryLoaded() && SpartanWeaponryUtil.isHoldingSpartanCustomBow(this.entity)) {
-            SpartanWeaponryUtil.resetCustomBow(this.entity.getHeldItemMainhand());
-        }
-    }
-
     @ModifyExpressionValue(
             method = "updateTask",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/item/ItemBow;getArrowVelocity(I)F")
     )
     private float spartanCombat_vanillaEntityAIAttackRangedBow_updateTaskGetDistanceFactorVelocity(float original){
-        if(ModLoadedUtil.isSpartanWeaponryLoaded() && SpartanWeaponryUtil.isHoldingSpartanCustomBow(this.entity)) {
+        if(ModLoadedUtil.isSpartanWeaponryLoaded() && SpartanWeaponryUtil.isHoldingAnySpartanRanged(this.entity)) {
             return (float) SpartanWeaponryUtil.getDistanceFactorVelocity(this.entity.getHeldItemMainhand());
         }
         else if(spartanCombat$customBowProfile != null){
             return spartanCombat$customBowProfile.getVelocity();
         }
         return original;
+    }
+
+    @Inject(
+            method = "updateTask",
+            at = @At(value = "FIELD", target = "Lnet/minecraft/entity/ai/EntityAIAttackRangedBow;attackTime:I", ordinal = 0)
+    )
+    private void spartanCombat_vanillaEntityAIAttackRangedBow_updateTaskResetWeaponState(CallbackInfo ci){
+        if(ModLoadedUtil.isSpartanWeaponryLoaded() && SpartanWeaponryUtil.isHoldingAnySpartanRanged(this.entity)) {
+            SpartanWeaponryUtil.resetCustomBow(this.entity.getHeldItemMainhand());
+        }
     }
 }

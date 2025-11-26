@@ -26,6 +26,7 @@ import net.minecraft.entity.EntityLiving;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.projectile.EntityArrow;
 import net.minecraft.entity.projectile.EntitySpectralArrow;
+import net.minecraft.entity.projectile.EntityTippedArrow;
 import net.minecraft.init.Enchantments;
 import net.minecraft.init.Items;
 import net.minecraft.inventory.EntityEquipmentSlot;
@@ -33,11 +34,14 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemArrow;
 import net.minecraft.item.ItemBow;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTBase;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.SoundEvent;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+import org.apache.logging.log4j.Level;
+import spartancombat.SpartanCombat;
 import spartancombat.mixin.spartanweaponry.IItemCrossbow_Mixin;
 import spartancombat.mixin.spartanweaponry.IItemThrowingWeapon_Mixin;
 import spartancombat.mixin.vanilla.IAbstractSkeleton_Mixin;
@@ -47,21 +51,21 @@ import static com.oblivioussp.spartanweaponry.item.ItemCrossbow.nbtAmmoStack;
 
 public abstract class SpartanWeaponryUtil {
 
-    public static boolean isHoldingSpartanLongbow(EntityLiving shooter){
+    public static boolean isHoldingSpartanLongbowBow(EntityLiving shooter){
         return !shooter.getHeldItemMainhand().isEmpty() && shooter.getHeldItemMainhand().getItem() instanceof ItemLongbow;
     }
 
-    public static boolean isHoldingSpartanCustomBow(EntityLiving shooter){
+    public static boolean isHoldingAnySpartanRanged(EntityLiving shooter){
         if(!shooter.getHeldItemMainhand().isEmpty()){
             Item item = shooter.getHeldItemMainhand().getItem();
-            if(isHoldingSpartanLongbow(shooter)) return true;
+            if(item instanceof ItemLongbow) return true;
             else if(item instanceof IItemCrossbow_Mixin) return true;
             else if(item instanceof IItemThrowingWeapon_Mixin) return true;
         }
         return false;
     }
 
-    public static double getMaxRangeVelocity(ItemStack itemStack){
+    public static double getMaxVelocity(ItemStack itemStack){
         if(itemStack.getItem() instanceof ItemLongbow) return ((ItemLongbow) itemStack.getItem()).getMaxArrowSpeed();
         else if(itemStack.getItem() instanceof ItemCrossbow) return ((ItemCrossbow)itemStack.getItem()).getBoltSpeed();
         else if(itemStack.getItem() instanceof IItemThrowingWeapon_Mixin){
@@ -71,35 +75,35 @@ public abstract class SpartanWeaponryUtil {
                     + 1
             );
         }
-        return 0;
+        return 3.0D; // Vanilla Bow for player
     }
 
     public static double getDistanceFactorVelocity(ItemStack itemStack){
         if(itemStack.getItem() instanceof ItemThrowingWeapon) return 0;
-        return getMaxRangeVelocity(itemStack);
+        return getMaxVelocity(itemStack);
     }
 
-    public static int getCooldownTicks(ItemStack itemStack){
-        if(itemStack.getItem() instanceof ItemLongbow) return ((ItemLongbow) itemStack.getItem()).getDrawTicks();
+    public static int getAimAndLoadingTicks(ItemStack itemStack){
         if(itemStack.getItem() instanceof ItemCrossbow){
-            boolean loadedBefore = NBTHelper.getBoolean(itemStack, NBT_IS_LOADED);
-            NBTHelper.setBoolean(itemStack, NBT_IS_LOADED, false);
+            boolean loadedBefore = NBTHelper.getBoolean(itemStack, ItemCrossbow.NBT_IS_LOADED);
+            NBTHelper.setBoolean(itemStack, ItemCrossbow.NBT_IS_LOADED, false);
             int cooldown = itemStack.getItem().getMaxItemUseDuration(itemStack) + ((ItemCrossbow)itemStack.getItem()).getAimTicks(itemStack);
-            NBTHelper.setBoolean(itemStack, NBT_IS_LOADED, loadedBefore);
+            NBTHelper.setBoolean(itemStack, ItemCrossbow.NBT_IS_LOADED, loadedBefore);
 
             return cooldown;
         }
-        else if(itemStack.getItem() instanceof ItemThrowingWeapon) return  ((ItemThrowingWeapon)itemStack.getItem()).getMaxChargeTicks(itemStack);
-        return 20;
+        return getDrawSpeedTicks(itemStack); // Bows Load and Draw simultaneously
     }
 
-    public static int getFireDelayTicks(ItemStack itemStack){
-        if(itemStack.getItem() instanceof ItemCrossbow){
-            return NBTHelper.getBoolean(itemStack, NBT_IS_LOADED) ?
+    public static int getDrawSpeedTicks(ItemStack itemStack){
+        if(itemStack.getItem() instanceof ItemLongbow) return ((ItemLongbow) itemStack.getItem()).getDrawTicks();
+        else if(itemStack.getItem() instanceof ItemCrossbow){
+            return NBTHelper.getBoolean(itemStack, ItemCrossbow.NBT_IS_LOADED) ?
                     ((ItemCrossbow)itemStack.getItem()).getAimTicks(itemStack) :
                     itemStack.getItem().getMaxItemUseDuration(itemStack);
         }
-        return getCooldownTicks(itemStack);
+        else if(itemStack.getItem() instanceof ItemThrowingWeapon) return ((ItemThrowingWeapon)itemStack.getItem()).getMaxChargeTicks(itemStack);
+        return 20; // Vanilla Bow
     }
 
     public static void resetCustomBow(ItemStack itemStack){
@@ -121,11 +125,16 @@ public abstract class SpartanWeaponryUtil {
             );
         }
         else if (itemStack.getItem() instanceof IItemCrossbow_Mixin){
-            int spreadShots = (EnchantmentHelper.getEnchantmentLevel(EnchantmentRegistrySW.CROSSBOW_SPREADSHOT, itemStack) > 0) ? 3 : 1;
+            int shots = 1;
+            NBTTagCompound nbtLoadedBolt = NBTHelper.getTagCompound(itemStack, ItemCrossbow.nbtAmmoStack);
+            if(nbtLoadedBolt.hasKey("Count") && nbtLoadedBolt.getInteger("Count") > 1){
+                shots = 3;
+            }
+
             float projectileAngle = 0F;
-            Vec3d lookVec = shooter.getLook(1.0f);
+            Vec3d lookVec = shooter.getLook(1.0F);
             Vec3d vector = new Vec3d(lookVec.x, lookVec.y, lookVec.z);
-            for(int i = 0; i < spreadShots; i++){
+            for(int i = 0; i < shots; i++){
                 if(projectileAngle != 0F){
                     Vec3d shooterUpVec = ((IItemCrossbow_Mixin)itemStack.getItem()).invokeCalculateEntityViewVector(
                             shooter.rotationPitch - 90.0f,
@@ -175,14 +184,12 @@ public abstract class SpartanWeaponryUtil {
                 entityBoltSpectral.setEnchantmentEffectsFromEntity(shooter, (float) (entityBoltSpectral.getDamage() * (distanceFactor / 2F)));
                 return entityBoltSpectral;
             }
-            else if (itemstack.getItem() instanceof ItemBolt)
-            {
+            else if (itemstack.getItem() instanceof ItemBolt) {
                 EntityBolt entityBolt = ((ItemBolt) itemstack.getItem()).createBolt(shooter.world, itemstack, shooter);
                 entityBolt.setEnchantmentEffectsFromEntity(shooter, (float) (entityBolt.getDamage() * (distanceFactor / 2F)));
                 return entityBolt;
             }
-            else
-            {
+            else {
                 EntityBoltTipped entityBoltTipped = new EntityBoltTipped(shooter.world, shooter);
                 entityBoltTipped.setEnchantmentEffectsFromEntity(shooter, (float) (entityBoltTipped.getDamage() * (distanceFactor / 2F)));
 
@@ -198,7 +205,7 @@ public abstract class SpartanWeaponryUtil {
             SpartanWeaponryUtil.setThrownWeaponEnchantmentEffectsFromEntity(entityArrow, shooter, distanceFactor);
             return entityArrow;
         }
-        else if(itemStack.getItem() instanceof ItemBow) {
+        else if(itemStack.getItem() instanceof ItemLongbow) {
             ItemStack itemstack = shooter.getItemStackFromSlot(EntityEquipmentSlot.OFFHAND);
 
             if (itemstack.getItem() == Items.SPECTRAL_ARROW) {

@@ -12,9 +12,9 @@ public class SkeletonAIConfig {
     @MixinConfig.MixinToggle(earlyMixin = "mixins.spartancombat.vanilla.rangedai.json", defaultValue = true)
     public boolean masterAddSkeletonWeapons = true;
 
-    @Config.Comment("Example server side config option")
-    @Config.Name("Enable All Skeletons Shooting Offhand Arrows")
-    public boolean exampleServerOption = true;
+    @Config.Comment("Allows Strays and Wither Skeletons to use offhand vanilla tipped arrows and allows any skeleton to use offhand arrow items.")
+    @Config.Name("Enable Modded Offhand Arrows For All Bows")
+    public boolean enabledModdedArrowsForAll = true;
 
     @Config.Comment("Item classes blacklisted from handling")
     @Config.Name("Item Class Blacklist")
