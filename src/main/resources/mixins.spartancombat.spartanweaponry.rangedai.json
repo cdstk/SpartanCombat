@@ -6,7 +6,9 @@
   "target": "@env(DEFAULT)",
   "minVersion": "0.8",
   "mixins": [
-    "vanilla.EntityPlayerMixin"
+    "spartanweaponry.IItemCrossbow_Mixin",
+    "spartanweaponry.IItemThrowingWeapon_Mixin",
+    "spartanweaponry.ItemCrossbow_MobMixin"
   ],
   "injectors": {
     "maxShiftBy": 10

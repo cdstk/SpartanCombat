@@ -6,7 +6,9 @@
   "target": "@env(DEFAULT)",
   "minVersion": "0.8",
   "mixins": [
-    "jei.JustEnoughItemsMixin"
+    "vanilla.IAbstractSkeleton_Mixin",
+    "vanilla.bowplus.AbstractEntitySkeleton_BowPlusMixin",
+    "vanilla.bowplus.EntityAIAttackRangedBow_BowPlusMixin"
   ],
   "injectors": {
     "maxShiftBy": 10

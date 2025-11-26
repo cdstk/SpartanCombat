@@ -7,6 +7,7 @@ import net.minecraftforge.fml.common.event.FMLPostInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import spartancombat.handlers.ForgeConfigProvider;
 import spartancombat.handlers.ModRegistry;
 import spartancombat.proxy.CommonProxy;
 
@@ -32,6 +33,7 @@ public class SpartanCombat {
 
     @Mod.EventHandler
     public void postInit(FMLPostInitializationEvent event) {
+        ForgeConfigProvider.init();
         completedLoading = true;
     }
 }

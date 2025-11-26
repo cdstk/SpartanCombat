@@ -1,5 +1,6 @@
 package spartancombat;
 
+import fermiumbooter.FermiumRegistryAPI;
 import net.minecraftforge.fml.relauncher.IFMLLoadingPlugin;
 import org.spongepowered.asm.launch.MixinBootstrap;
 
@@ -11,8 +12,7 @@ public class SpartanCombatPlugin implements IFMLLoadingPlugin {
 	public SpartanCombatPlugin() {
 		MixinBootstrap.init();
 		//False for Vanilla/Coremod mixins, true for regular mod mixins
-		//FermiumRegistryAPI.enqueueMixin(false, "mixins.spartancombat.vanilla.json");
-		//FermiumRegistryAPI.enqueueMixin(true, "mixins.spartancombat.jei.json", () -> Loader.isModLoaded("jei"));
+		FermiumRegistryAPI.enqueueMixin(false, "mixins.spartancombat.vanilla.rangedai.json");
 		//--> Replaced by @MixinConfig.MixinToggle in ForgeConfigHandler. This way is still an option for more complicated conditions
 	}
 
