@@ -6,7 +6,10 @@
   "target": "@env(DEFAULT)",
   "minVersion": "0.8",
   "mixins": [
-    "vanilla.IAbstractSkeleton_Mixin",
+    "vanilla.AbstractEntitySkeleton_CustomBowProfileMixin",
+    "vanilla.EntityArrow_CustomDamageMixin",
+    "vanilla.IAbstractSkeleton_Invoker",
+    "vanilla.IEntityTippedArrow_Accessor",
     "vanilla.bowplus.AbstractEntitySkeleton_BowPlusMixin",
     "vanilla.bowplus.EntityAIAttackRangedBow_BowPlusMixin"
   ],

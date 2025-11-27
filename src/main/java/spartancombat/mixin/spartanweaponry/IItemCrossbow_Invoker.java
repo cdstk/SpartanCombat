@@ -6,8 +6,8 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Invoker;
 
 @Mixin(ItemCrossbow.class)
-public interface IItemCrossbow_Mixin {
+public interface IItemCrossbow_Invoker {
 
     @Invoker(value = "calculateEntityViewVector",remap = false)
-    Vec3d invokeCalculateEntityViewVector(float pitch, float yaw);
+    Vec3d spartanCombat$invokeCalculateEntityViewVector(float pitch, float yaw);
 }

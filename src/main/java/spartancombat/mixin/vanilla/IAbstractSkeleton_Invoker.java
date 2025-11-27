@@ -6,8 +6,8 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Invoker;
 
 @Mixin(AbstractSkeleton.class)
-public interface IAbstractSkeleton_Mixin {
+public interface IAbstractSkeleton_Invoker {
 
     @Invoker("getArrow")
-    EntityArrow invokeGetArrow(float distanceFactor);
+    EntityArrow spartanCombat$invokeGetArrow(float distanceFactor);
 }

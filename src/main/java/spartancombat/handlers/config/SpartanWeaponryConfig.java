@@ -19,15 +19,24 @@ public class SpartanWeaponryConfig {
     )
     public boolean enableSpartanRangedSkeletons = true;
 
-    @Config.Comment("The range/projectile speed stat will provide a strafing penalty based on the difference between the vanilla bow.")
+    @Config.Comment("Skeletons holding spartan bows/crossbows will have a movement speed penalty when strafing depending on the extra projectile speed they get from their spartan ranged weapon.")
     @Config.Name("Enable Move Speed Penalty")
     public boolean enableMoveSpeedPenalty = true;
 
-    @Config.Comment("The range/projectile speed stat will provide an op1 Follow Range Attribute bonus based on the difference between the vanilla bow.")
+    @Config.Comment("Skeletons holding spartan bows/crossbows will gain a (multiplicative/op1) follow range modifier depending on the extra shooting range they get due to their increased projectile speed.")
     @Config.Name("Enable Follow Range Bonus")
     public boolean enableFollowRangeBonus = true;
 
-    @Config.Comment("The range/projectile speed stat will provide a strafing distance bonus based on the difference between the vanilla bow.")
+    @Config.Comment("Skeletons holding spartan bows/crossbows will gain a bonus on the distance in which they will strafe around a target entity based on the extra projectile range they get from their spartan ranged weapon.")
     @Config.Name("Enable AI Strafe Distance Bonus")
     public boolean enableStrafeDistanceBonus = true;
+
+    // Vanilla Drowned is 40 ticks vs Player is 10 ticks
+    @Config.Comment("The range/projectile speed stat will provide a strafing distance bonus based on the difference between the vanilla bow.")
+    @Config.Name("Throwing Weapon Shot Cooldown Multiplier")
+    public float throwingCooldown = 1.5F;
+
+    @Config.Comment("The range/projectile speed stat will provide a strafing distance bonus based on the difference between the vanilla bow.")
+    @Config.Name("Throwing Weapon Full Reload Cooldown Multiplier")
+    public float throwingFullReload = 1.5F;
 }

@@ -3,7 +3,6 @@ package spartancombat.mixin.spartanweaponry;
 import com.oblivioussp.spartanweaponry.init.EnchantmentRegistrySW;
 import com.oblivioussp.spartanweaponry.init.ItemRegistrySW;
 import com.oblivioussp.spartanweaponry.init.SoundRegistry;
-import com.oblivioussp.spartanweaponry.item.ItemBolt;
 import com.oblivioussp.spartanweaponry.item.ItemCrossbow;
 import com.oblivioussp.spartanweaponry.item.ItemSW;
 import com.oblivioussp.spartanweaponry.util.NBTHelper;
@@ -34,18 +33,11 @@ public abstract class ItemCrossbow_MobMixin extends ItemSW {
     private void spartanCombat_spartanWeaponryItemCrossbow_onItemUseFinishMob(ItemStack stack, World worldIn, EntityLivingBase entityLiving, CallbackInfoReturnable<ItemStack> cir){
         if(entityLiving instanceof EntityLiving) {
             if(!NBTHelper.getBoolean(stack, ItemCrossbow.NBT_IS_LOADED)) {
-                ItemStack bolt = new ItemStack(ItemRegistrySW.bolt);
-                if(!entityLiving.getHeldItemOffhand().isEmpty() && entityLiving.getHeldItemOffhand().getItem() instanceof ItemBolt){
-                    bolt = entityLiving.getHeldItemOffhand();
-                }
+                ItemStack bolt = new ItemStack(entityLiving.getHeldItemOffhand().getItem());
+                if(bolt.isEmpty()) bolt = new ItemStack(ItemRegistrySW.bolt);
 
-                int count = EnchantmentHelper.getEnchantmentLevel(EnchantmentRegistrySW.CROSSBOW_SPREADSHOT, stack) > 0 ? 3 : 1;
-                // Create a copy of the bolt, then save it to NBT.
-                ItemStack boltToStore = bolt.copy();
-                boltToStore.setCount(count);
-                NBTTagCompound nbtBolt = new NBTTagCompound();
-                boltToStore.writeToNBT(nbtBolt);
-                NBTHelper.setTagCompound(stack, ItemCrossbow.nbtAmmoStack, nbtBolt);
+                if(EnchantmentHelper.getEnchantmentLevel(EnchantmentRegistrySW.CROSSBOW_SPREADSHOT, stack) > 0) bolt.setCount(3);
+                NBTHelper.setTagCompound(stack, ItemCrossbow.nbtAmmoStack, bolt.writeToNBT(new NBTTagCompound()));
 
                 worldIn.playSound((EntityPlayer)null, entityLiving.posX, entityLiving.posY, entityLiving.posZ, SoundRegistry.CROSSBOW_LOAD, SoundCategory.NEUTRAL, 1.0F, 1.0F / (itemRand.nextFloat() * 0.4F + 1.2F) * 0.5F);
                 NBTHelper.setBoolean(stack, ItemCrossbow.NBT_IS_LOADED, true);

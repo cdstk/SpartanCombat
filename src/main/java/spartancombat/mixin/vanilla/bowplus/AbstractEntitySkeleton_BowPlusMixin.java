@@ -1,6 +1,5 @@
 package spartancombat.mixin.vanilla.bowplus;
 
-import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -13,10 +12,7 @@ import net.minecraft.entity.ai.attributes.IAttributeInstance;
 import net.minecraft.entity.monster.AbstractSkeleton;
 import net.minecraft.entity.monster.EntityMob;
 import net.minecraft.entity.projectile.EntityArrow;
-import net.minecraft.entity.projectile.EntitySpectralArrow;
 import net.minecraft.entity.projectile.EntityTippedArrow;
-import net.minecraft.init.Items;
-import net.minecraft.inventory.EntityEquipmentSlot;
 import net.minecraft.item.ItemArrow;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.SoundEvent;
@@ -34,7 +30,8 @@ import spartancombat.SpartanCombat;
 import spartancombat.compat.ModLoadedUtil;
 import spartancombat.compat.SpartanWeaponryUtil;
 import spartancombat.handlers.ForgeConfigHandler;
-import spartancombat.handlers.ForgeConfigProvider;
+import spartancombat.mixin.vanilla.IEntityTippedArrow_Accessor;
+import spartancombat.util.IAbstractSkeleton_CustomBowProfileMixin;
 import spartancombat.util.bowprofile.ICustomBowProfile;
 
 import java.util.UUID;
@@ -48,10 +45,10 @@ public abstract class AbstractEntitySkeleton_BowPlusMixin extends EntityMob {
     private static final String CUSTOM_WEAPON_RANGE_MODIFIER = SpartanCombat.MODID + ":customWeaponRange";
     @Unique
     private AttributeModifier spartanCombat$customWeaponRange;
-    @Unique
-    private ICustomBowProfile spartanCombat$customBowProfile;
 
     @Shadow @Final private EntityAIAttackRangedBow<AbstractSkeleton> aiArrowAttack;
+
+    @Shadow protected abstract EntityArrow getArrow(float p_190726_1_);
 
     public AbstractEntitySkeleton_BowPlusMixin(World world) {
         super(world);
@@ -62,7 +59,6 @@ public abstract class AbstractEntitySkeleton_BowPlusMixin extends EntityMob {
             at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/ai/EntityAITasks;removeTask(Lnet/minecraft/entity/ai/EntityAIBase;)V", ordinal = 0)
     )
     private void spartanCombat_vanillaAbstractSkeleton_setCombatTaskRemoveRangeBonus(CallbackInfo ci) {
-        spartanCombat$customBowProfile = ForgeConfigProvider.getCustomBowProfile(this.getHeldItemMainhand().getItem());
         if(this.spartanCombat$customWeaponRange != null) {
             IAttributeInstance followRange = this.getAttributeMap().getAttributeInstance(SharedMonsterAttributes.FOLLOW_RANGE);
             if (followRange.hasModifier(spartanCombat$customWeaponRange)) followRange.removeModifier(spartanCombat$customWeaponRange);
@@ -78,9 +74,10 @@ public abstract class AbstractEntitySkeleton_BowPlusMixin extends EntityMob {
             this.spartanCombat$applyBonusFollowRange(SpartanWeaponryUtil.getMaxVelocity(this.getHeldItemMainhand()));
             return (cooldown / 20) * SpartanWeaponryUtil.getAimAndLoadingTicks(this.getHeldItemMainhand());
         }
-        else if(spartanCombat$customBowProfile != null){
-            this.spartanCombat$applyBonusFollowRange(spartanCombat$customBowProfile.getFollowRangeBonus());
-            return (cooldown == 20 ? spartanCombat$customBowProfile.getDrawTime() : 2 * spartanCombat$customBowProfile.getDrawTime());
+        else if(this instanceof IAbstractSkeleton_CustomBowProfileMixin && ((IAbstractSkeleton_CustomBowProfileMixin) this).spartanCombat$hasCustomBowProfile()){
+            ICustomBowProfile customBowProfile = ((IAbstractSkeleton_CustomBowProfileMixin) this).spartanCombat$getCustomBowProfile();
+            this.spartanCombat$applyBonusFollowRange(customBowProfile.getFollowRangeBonus());
+            return (cooldown == 20 ? customBowProfile.getDrawTime() : 2 * customBowProfile.getDrawTime());
         }
         return cooldown;
     }
@@ -100,10 +97,11 @@ public abstract class AbstractEntitySkeleton_BowPlusMixin extends EntityMob {
 
             original.call(instance, priority, this.aiArrowAttack);
         }
-        else if(spartanCombat$customBowProfile != null){
-            this.spartanCombat$applyBonusFollowRange(spartanCombat$customBowProfile.getFollowRangeBonus());
+        else if(this instanceof IAbstractSkeleton_CustomBowProfileMixin && ((IAbstractSkeleton_CustomBowProfileMixin) this).spartanCombat$hasCustomBowProfile()){
+            ICustomBowProfile customBowProfile = ((IAbstractSkeleton_CustomBowProfileMixin) this).spartanCombat$getCustomBowProfile();
+            this.spartanCombat$applyBonusFollowRange(customBowProfile.getFollowRangeBonus());
 
-            int cooldown = spartanCombat$customBowProfile.getDrawTime();
+            int cooldown = customBowProfile.getDrawTime();
             if(this.world.getDifficulty() != EnumDifficulty.HARD) cooldown *= 2;
             this.aiArrowAttack.setAttackCooldown(cooldown);
 
@@ -122,9 +120,10 @@ public abstract class AbstractEntitySkeleton_BowPlusMixin extends EntityMob {
         if(ModLoadedUtil.isSpartanWeaponryLoaded() && SpartanWeaponryUtil.isHoldingAnySpartanRanged(this)){
             SpartanWeaponryUtil.shootCustomBow(instance, x, y, z, velocity, inaccuracy, this, distanceFactor);
         }
-        else if(spartanCombat$customBowProfile != null) {
-            instance.setDamage(instance.getDamage() * spartanCombat$customBowProfile.getArrowDamageBonus());
-            inaccuracy = spartanCombat$customBowProfile.getInaccuracy();
+        else if(this instanceof IAbstractSkeleton_CustomBowProfileMixin && ((IAbstractSkeleton_CustomBowProfileMixin) this).spartanCombat$hasCustomBowProfile()){
+            ICustomBowProfile customBowProfile = ((IAbstractSkeleton_CustomBowProfileMixin) this).spartanCombat$getCustomBowProfile();
+            instance.setDamage(instance.getDamage() * customBowProfile.getArrowDamageBonus());
+            inaccuracy = customBowProfile.getInaccuracy();
             original.call(instance, x, y, z, velocity, inaccuracy);
         }
         else {
@@ -141,46 +140,50 @@ public abstract class AbstractEntitySkeleton_BowPlusMixin extends EntityMob {
         original.call(instance, soundIn, volume, pitch);
     }
 
-    @WrapMethod(
-            method = "getArrow"
+    @WrapOperation(
+            method = "attackEntityWithRangedAttack",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/monster/AbstractSkeleton;getArrow(F)Lnet/minecraft/entity/projectile/EntityArrow;")
     )
-    private EntityArrow spartanCombat_vanillaAbstractSkeleton_getArrowForCustom(float distanceFactor, Operation<EntityArrow> original){
-        if(ModLoadedUtil.isSpartanWeaponryLoaded() && SpartanWeaponryUtil.isHoldingAnySpartanRanged(this)){
-            EntityArrow entityArrow = SpartanWeaponryUtil.getCustomArrow(this, distanceFactor);
+    private EntityArrow spartanCombat_vanillaAbstractSkeleton_getArrowForCustom(AbstractSkeleton instance, float distanceFactor, Operation<EntityArrow> original){
+        // Call getArrow override to check for (wither shoots flamed, stray shoots slowness tipped, forsaken shoots fur:fragile tipped)
+        EntityArrow vanillaArrow = this.getArrow(distanceFactor);
+        ItemStack offhandStack = this.getHeldItemOffhand();
 
-            if(entityArrow != null) return entityArrow;
-            else if(SpartanWeaponryUtil.isHoldingSpartanLongbowBow(this)){
-                EntityArrow entityarrow = original.call(distanceFactor);
+        if(offhandStack.getItem() instanceof ItemArrow){
+            EntityArrow offHandArrow = ((ItemArrow) offhandStack.getItem()).createArrow(this.world, offhandStack, this);
+//            offHandArrow.setEnchantmentEffectsFromEntity(this, (float) ((offHandArrow.getDamage() / 2F) / distanceFactor));
+            offHandArrow.setEnchantmentEffectsFromEntity(this, distanceFactor);
 
-                if (this.getHeldItemMainhand().getItem() == Items.TIPPED_ARROW && entityarrow instanceof EntityTippedArrow) {
-                    ((EntityTippedArrow) entityarrow).setPotionEffect(this.getHeldItemMainhand());
+            if(vanillaArrow instanceof IEntityTippedArrow_Accessor){
+                if(ModLoadedUtil.isSpartanWeaponryLoaded()){
+                    SpartanWeaponryUtil.addPotionEffectsToArrow(
+                            offHandArrow,
+                            ((IEntityTippedArrow_Accessor) vanillaArrow).spartanCombat$getCustomPotionEffects()
+                    );
                 }
-
-                return entityarrow;
-            }
-        }
-        else if(ForgeConfigHandler.skeletonAI.enabledModdedArrowsForAll) {
-            ItemStack itemstack = this.getItemStackFromSlot(EntityEquipmentSlot.OFFHAND);
-
-            if (itemstack.getItem() == Items.SPECTRAL_ARROW) {
-                EntitySpectralArrow entityspectralarrow = new EntitySpectralArrow(this.world, this);
-                entityspectralarrow.setEnchantmentEffectsFromEntity(this, distanceFactor);
-                return entityspectralarrow;
-            } else if (itemstack.getItem() instanceof ItemArrow) {
-                EntityArrow entityArrow = ((ItemArrow) itemstack.getItem()).createArrow(this.world, itemstack, this);
-                entityArrow.setEnchantmentEffectsFromEntity(this, (float) (entityArrow.getDamage() * (distanceFactor / 2F)));
-                return entityArrow;
-            } else {
-                EntityArrow entityarrow = original.call(distanceFactor);
-
-                if (itemstack.getItem() == Items.TIPPED_ARROW && entityarrow instanceof EntityTippedArrow) {
-                    ((EntityTippedArrow) entityarrow).setPotionEffect(itemstack);
+                else if(offHandArrow instanceof EntityTippedArrow){
+                    ((IEntityTippedArrow_Accessor) vanillaArrow).spartanCombat$getCustomPotionEffects().forEach(potionEffect -> {
+                        ((EntityTippedArrow) offHandArrow).addEffect(potionEffect);
+                    });
                 }
-
-                return entityarrow;
             }
+
+            return offHandArrow;
         }
-        return original.call(distanceFactor);
+        else if(ModLoadedUtil.isSpartanWeaponryLoaded() && SpartanWeaponryUtil.isHoldingAnySpartanRanged(this)){
+            EntityArrow spartanArrow = SpartanWeaponryUtil.getCustomArrow(this, distanceFactor);
+            if(spartanArrow == null){
+                spartanArrow = vanillaArrow;
+            }
+            else if (vanillaArrow instanceof IEntityTippedArrow_Accessor) {
+                SpartanWeaponryUtil.addPotionEffectsToArrow(
+                        spartanArrow,
+                        ((IEntityTippedArrow_Accessor) vanillaArrow).spartanCombat$getCustomPotionEffects()
+                );
+            }
+            return spartanArrow;
+        }
+        return vanillaArrow;
     }
 
     @Unique

@@ -6,8 +6,9 @@
   "target": "@env(DEFAULT)",
   "minVersion": "0.8",
   "mixins": [
-    "spartanweaponry.IItemCrossbow_Mixin",
-    "spartanweaponry.IItemThrowingWeapon_Mixin",
+    "spartanweaponry.IItemCrossbow_Invoker",
+    "spartanweaponry.IItemThrowingWeapon_Accessor",
+    "spartanweaponry.IItemThrowingWeapon_Invoker",
     "spartanweaponry.ItemCrossbow_MobMixin"
   ],
   "injectors": {
