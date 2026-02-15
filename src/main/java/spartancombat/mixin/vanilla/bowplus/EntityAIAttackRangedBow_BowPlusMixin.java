@@ -11,6 +11,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Constant;
 import org.spongepowered.asm.mixin.injection.ModifyConstant;
+import spartancombat.compat.FishUndeadRisingUtil;
 import spartancombat.compat.ModLoadedUtil;
 import spartancombat.compat.SpartanWeaponryUtil;
 import spartancombat.handlers.ForgeConfigHandler;
@@ -29,6 +30,7 @@ public abstract class EntityAIAttackRangedBow_BowPlusMixin<T extends EntityMob &
     private boolean spartanCombat_vanillaEntityAIAttackRangedBow_isBowInMainhandCustom(boolean original){
         return original
                 || (ModLoadedUtil.isSpartanWeaponryLoaded() && SpartanWeaponryUtil.isHoldingAnySpartanRanged(this.entity))
+                || (ModLoadedUtil.isFishUndeadRisingLoaded() && FishUndeadRisingUtil.isHoldingAnyFURRanged(this.entity))
                 || this.entity instanceof IAbstractSkeleton_CustomBowProfileMixin && ((IAbstractSkeleton_CustomBowProfileMixin) this.entity).spartanCombat$hasCustomBowProfile();
     }
 
@@ -40,6 +42,9 @@ public abstract class EntityAIAttackRangedBow_BowPlusMixin<T extends EntityMob &
         if(ForgeConfigHandler.spartanWeaponry.enableMoveSpeedPenalty){
             if(ModLoadedUtil.isSpartanWeaponryLoaded() && SpartanWeaponryUtil.isHoldingAnySpartanRanged(this.entity)){
                 return original / SpartanWeaponryUtil.getMaxVelocity(this.entity.getHeldItemMainhand());
+            }
+            else if(ModLoadedUtil.isFishUndeadRisingLoaded() && FishUndeadRisingUtil.isHoldingAnyFURRanged(this.entity)){
+                return original / FishUndeadRisingUtil.getMaxVelocity(this.entity.getHeldItemMainhand());
             }
             else if(this instanceof IAbstractSkeleton_CustomBowProfileMixin && ((IAbstractSkeleton_CustomBowProfileMixin) this).spartanCombat$hasCustomBowProfile()){
                 ICustomBowProfile customBowProfile = ((IAbstractSkeleton_CustomBowProfileMixin) this).spartanCombat$getCustomBowProfile();
@@ -58,6 +63,9 @@ public abstract class EntityAIAttackRangedBow_BowPlusMixin<T extends EntityMob &
             if (ModLoadedUtil.isSpartanWeaponryLoaded() && SpartanWeaponryUtil.isHoldingAnySpartanRanged(this.entity)) {
                 return (float) (original * SpartanWeaponryUtil.getMaxVelocity(this.entity.getHeldItemMainhand()));
             }
+            else if(ModLoadedUtil.isFishUndeadRisingLoaded() && FishUndeadRisingUtil.isHoldingAnyFURRanged(this.entity)){
+                return (float) (original * FishUndeadRisingUtil.getMaxVelocity(this.entity.getHeldItemMainhand()));
+            }
             else if(this instanceof IAbstractSkeleton_CustomBowProfileMixin && ((IAbstractSkeleton_CustomBowProfileMixin) this).spartanCombat$hasCustomBowProfile()){
                 ICustomBowProfile customBowProfile = ((IAbstractSkeleton_CustomBowProfileMixin) this).spartanCombat$getCustomBowProfile();
                 return original * customBowProfile.getVelocity();
@@ -74,6 +82,9 @@ public abstract class EntityAIAttackRangedBow_BowPlusMixin<T extends EntityMob &
         if(ModLoadedUtil.isSpartanWeaponryLoaded() && SpartanWeaponryUtil.isHoldingAnySpartanRanged(this.entity)){
             return SpartanWeaponryUtil.getDrawSpeedTicks(this.entity.getHeldItemMainhand());
         }
+        else if(ModLoadedUtil.isFishUndeadRisingLoaded() && FishUndeadRisingUtil.isHoldingAnyFURRanged(this.entity)){
+            return FishUndeadRisingUtil.getDrawSpeedTicks(this.entity.getHeldItemMainhand());
+        }
         else if(this instanceof IAbstractSkeleton_CustomBowProfileMixin && ((IAbstractSkeleton_CustomBowProfileMixin) this).spartanCombat$hasCustomBowProfile()){
             ICustomBowProfile customBowProfile = ((IAbstractSkeleton_CustomBowProfileMixin) this).spartanCombat$getCustomBowProfile();
             return customBowProfile.getDrawTime();
@@ -89,6 +100,9 @@ public abstract class EntityAIAttackRangedBow_BowPlusMixin<T extends EntityMob &
         if(ModLoadedUtil.isSpartanWeaponryLoaded() && SpartanWeaponryUtil.isHoldingAnySpartanRanged(this.entity)) {
             return (float) SpartanWeaponryUtil.getDistanceFactorVelocity(this.entity.getHeldItemMainhand());
         }
+        else if(ModLoadedUtil.isFishUndeadRisingLoaded() && FishUndeadRisingUtil.isHoldingAnyFURRanged(this.entity)){
+            return (float) FishUndeadRisingUtil.getDistanceFactorVelocity(this.entity.getHeldItemMainhand());
+        }
         else if(this instanceof IAbstractSkeleton_CustomBowProfileMixin && ((IAbstractSkeleton_CustomBowProfileMixin) this).spartanCombat$hasCustomBowProfile()){
             ICustomBowProfile customBowProfile = ((IAbstractSkeleton_CustomBowProfileMixin) this).spartanCombat$getCustomBowProfile();
             return customBowProfile.getVelocity();
@@ -103,6 +117,9 @@ public abstract class EntityAIAttackRangedBow_BowPlusMixin<T extends EntityMob &
     private int spartanCombat_vanillaEntityAIAttackRangedBow_updateTaskResetWeaponState(int original){
         if(ModLoadedUtil.isSpartanWeaponryLoaded() && SpartanWeaponryUtil.isHoldingAnySpartanRanged(this.entity)) {
             return SpartanWeaponryUtil.resetCustomBow(this.entity.getHeldItemMainhand(), original);
+        }
+        else if(ModLoadedUtil.isFishUndeadRisingLoaded() && FishUndeadRisingUtil.isHoldingAnyFURRanged(this.entity)) {
+            return FishUndeadRisingUtil.resetCustomBow(this.entity.getHeldItemMainhand(), original);
         }
         return original;
     }

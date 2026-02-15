@@ -27,6 +27,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import spartancombat.SpartanCombat;
+import spartancombat.compat.FishUndeadRisingUtil;
 import spartancombat.compat.ModLoadedUtil;
 import spartancombat.compat.SpartanWeaponryUtil;
 import spartancombat.handlers.ForgeConfigHandler;
@@ -74,6 +75,10 @@ public abstract class AbstractEntitySkeleton_BowPlusMixin extends EntityMob {
             this.spartanCombat$applyBonusFollowRange(SpartanWeaponryUtil.getMaxVelocity(this.getHeldItemMainhand()));
             return (cooldown / 20) * SpartanWeaponryUtil.getAimAndLoadingTicks(this.getHeldItemMainhand());
         }
+        else if(ModLoadedUtil.isFishUndeadRisingLoaded() && FishUndeadRisingUtil.isHoldingAnyFURRanged(this)){
+            this.spartanCombat$applyBonusFollowRange(FishUndeadRisingUtil.getMaxVelocity(this.getHeldItemMainhand()));
+            return (cooldown / 20) * FishUndeadRisingUtil.getAimAndLoadingTicks(this.getHeldItemMainhand());
+        }
         else if(this instanceof IAbstractSkeleton_CustomBowProfileMixin && ((IAbstractSkeleton_CustomBowProfileMixin) this).spartanCombat$hasCustomBowProfile()){
             ICustomBowProfile customBowProfile = ((IAbstractSkeleton_CustomBowProfileMixin) this).spartanCombat$getCustomBowProfile();
             this.spartanCombat$applyBonusFollowRange(customBowProfile.getFollowRangeBonus());
@@ -90,6 +95,16 @@ public abstract class AbstractEntitySkeleton_BowPlusMixin extends EntityMob {
         if(ModLoadedUtil.isSpartanWeaponryLoaded() && SpartanWeaponryUtil.isHoldingAnySpartanRanged(this) && !SpartanWeaponryUtil.isHoldingSpartanLongbowBow(this)){
             ItemStack itemStack = this.getHeldItemMainhand();
             this.spartanCombat$applyBonusFollowRange(SpartanWeaponryUtil.getMaxVelocity(itemStack));
+
+            int cooldown = SpartanWeaponryUtil.getAimAndLoadingTicks(itemStack);
+            if(this.world.getDifficulty() != EnumDifficulty.HARD) cooldown *= 2;
+            this.aiArrowAttack.setAttackCooldown(cooldown);
+
+            original.call(instance, priority, this.aiArrowAttack);
+        }
+        else if(ModLoadedUtil.isFishUndeadRisingLoaded() && FishUndeadRisingUtil.isHoldingAnyFURRanged(this)){
+            ItemStack itemStack = this.getHeldItemMainhand();
+            this.spartanCombat$applyBonusFollowRange(FishUndeadRisingUtil.getMaxVelocity(itemStack));
 
             int cooldown = SpartanWeaponryUtil.getAimAndLoadingTicks(itemStack);
             if(this.world.getDifficulty() != EnumDifficulty.HARD) cooldown *= 2;
@@ -120,6 +135,9 @@ public abstract class AbstractEntitySkeleton_BowPlusMixin extends EntityMob {
         if(ModLoadedUtil.isSpartanWeaponryLoaded() && SpartanWeaponryUtil.isHoldingAnySpartanRanged(this)){
             SpartanWeaponryUtil.shootCustomBow(instance, x, y, z, velocity, inaccuracy, this, distanceFactor);
         }
+        else if(ModLoadedUtil.isFishUndeadRisingLoaded() && FishUndeadRisingUtil.isHoldingAnyFURRanged(this)){
+            FishUndeadRisingUtil.shootCustomBow(instance, x, y, z, velocity, inaccuracy, this, distanceFactor);
+        }
         else if(this instanceof IAbstractSkeleton_CustomBowProfileMixin && ((IAbstractSkeleton_CustomBowProfileMixin) this).spartanCombat$hasCustomBowProfile()){
             ICustomBowProfile customBowProfile = ((IAbstractSkeleton_CustomBowProfileMixin) this).spartanCombat$getCustomBowProfile();
             instance.setDamage(instance.getDamage() * customBowProfile.getArrowDamageBonus());
@@ -137,6 +155,7 @@ public abstract class AbstractEntitySkeleton_BowPlusMixin extends EntityMob {
     )
     private void spartanCombat_vanillaAbstractSkeleton_attackEntityWithRangedAttackCustomSound(AbstractSkeleton instance, SoundEvent soundIn, float volume, float pitch, Operation<Void> original){
         if(ModLoadedUtil.isSpartanWeaponryLoaded()) soundIn = SpartanWeaponryUtil.getCustomShootSound(this.getHeldItemMainhand().getItem(), soundIn);
+        if(ModLoadedUtil.isFishUndeadRisingLoaded()) soundIn = FishUndeadRisingUtil.getCustomShootSound(this.getHeldItemMainhand().getItem(), soundIn);
         original.call(instance, soundIn, volume, pitch);
     }
 
@@ -182,6 +201,10 @@ public abstract class AbstractEntitySkeleton_BowPlusMixin extends EntityMob {
                 );
             }
             return spartanArrow;
+        }
+        else if(ModLoadedUtil.isFishUndeadRisingLoaded() && FishUndeadRisingUtil.isHoldingAnyFURRanged(this)){
+            EntityArrow fishUndeadArrow = FishUndeadRisingUtil.getCustomArrow(this, distanceFactor);
+            if(fishUndeadArrow != null) return fishUndeadArrow;
         }
         return vanillaArrow;
     }

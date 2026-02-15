@@ -127,7 +127,7 @@ public abstract class SpartanWeaponryUtil {
             NBTHelper.setBoolean(itemStack, ItemCrossbow.NBT_IS_LOADED, false);
             NBTHelper.setTagCompound(itemStack, ItemCrossbow.nbtAmmoStack, new NBTTagCompound());
         }
-        if(itemStack.getItem() instanceof ItemThrowingWeapon){
+        else if(itemStack.getItem() instanceof ItemThrowingWeapon){
             boolean doFullReload = false;
             if(!itemStack.hasTagCompound()){
                 ((IItemThrowingWeapon_Invoker) itemStack.getItem()).spartanCombat$inokerInitNBT(itemStack, true);
@@ -243,7 +243,7 @@ public abstract class SpartanWeaponryUtil {
 
     public static SoundEvent getCustomShootSound(Item item, SoundEvent soundEvent){
         if (item instanceof ItemThrowingWeapon) return SoundRegistry.THROWING_WEAPON_THROW;
-        if (item instanceof ItemCrossbow) return SoundRegistry.CROSSBOW_FIRE;
+        else if (item instanceof ItemCrossbow) return SoundRegistry.CROSSBOW_FIRE;
         return soundEvent;
     }
 
