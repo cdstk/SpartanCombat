@@ -19,6 +19,15 @@ public class ForgeConfigHandler {
 	@Config.Name("Client Options")
 	public static final ClientConfig client = new ClientConfig();
 
+	@Config.Name("Debug")
+	public static final DebugConfig debug = new DebugConfig();
+
+	public static class DebugConfig {
+
+		@Config.Name("Entity Part Attacked Debug")
+		public boolean entityPartAttacked = true;
+	}
+
 	@MixinConfig(name = SpartanCombat.MODID) //Needed on config classes that contain MixinToggles for those mixins to be added
 	public static class ServerConfig {
 
