@@ -12,7 +12,12 @@ import spartancombat.handlers.AttackBodyPartHandler;
 import spartancombat.handlers.ModRegistry;
 import spartancombat.proxy.CommonProxy;
 
-@Mod(modid = SpartanCombat.MODID, version = SpartanCombat.VERSION, name = SpartanCombat.NAME, dependencies = "required-after:fermiumbooter")
+@Mod(
+        modid = SpartanCombat.MODID,
+        version = SpartanCombat.VERSION,
+        name = SpartanCombat.NAME,
+        dependencies = "required-after:fermiumbooter@[1.5.2,);"
+)
 public class SpartanCombat {
     public static final String MODID = "spartancombat";
     public static final String VERSION = "0.0.0";

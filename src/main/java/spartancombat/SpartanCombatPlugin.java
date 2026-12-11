@@ -1,7 +1,9 @@
 package spartancombat;
 
+import net.minecraftforge.fml.relauncher.CoreModManager;
 import net.minecraftforge.fml.relauncher.IFMLLoadingPlugin;
-import org.spongepowered.asm.launch.MixinBootstrap;
+import org.apache.commons.lang3.StringUtils;
+import org.spongepowered.asm.mixin.MixinEnvironment;
 
 import java.util.Map;
 
@@ -9,11 +11,7 @@ import java.util.Map;
 public class SpartanCombatPlugin implements IFMLLoadingPlugin {
 
 	public SpartanCombatPlugin() {
-		MixinBootstrap.init();
-		//False for Vanilla/Coremod mixins, true for regular mod mixins
-		//FermiumRegistryAPI.enqueueMixin(false, "mixins.spartancombat.vanilla.json");
-		//FermiumRegistryAPI.enqueueMixin(true, "mixins.spartancombat.jei.json", () -> Loader.isModLoaded("jei"));
-		//--> Replaced by @MixinConfig.MixinToggle in ForgeConfigHandler. This way is still an option for more complicated conditions
+
 	}
 
 	@Override
@@ -33,9 +31,14 @@ public class SpartanCombatPlugin implements IFMLLoadingPlugin {
 	{
 		return null;
 	}
-	
+
 	@Override
-	public void injectData(Map<String, Object> data) { }
+	public void injectData(Map<String, Object> data) {
+		if (Boolean.FALSE.equals(data.get("runtimeDeobfuscationEnabled"))) {
+			MixinEnvironment.getDefaultEnvironment().setObfuscationContext("searge");
+			CoreModManager.getReparseableCoremods().removeIf(s -> StringUtils.containsIgnoreCase(s, "fermiumbooter"));
+		}
+	}
 	
 	@Override
 	public String getAccessTransformerClass()

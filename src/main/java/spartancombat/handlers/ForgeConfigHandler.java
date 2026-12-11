@@ -34,22 +34,6 @@ public class ForgeConfigHandler {
 		@Config.Comment("Example server side config option")
 		@Config.Name("Example Server Option")
 		public boolean exampleServerOption = true;
-
-		@Config.Comment("Example Early Mixin Toggle Config")
-		@Config.Name("Enable Vanilla Player Mixin (Vanilla)")
-		@MixinConfig.MixinToggle(earlyMixin = "mixins.spartancombat.vanilla.json", defaultValue = false)
-		public boolean enableVanillaMixin = false;
-
-		@Config.Comment("Example Late Mixin Toggle Config")
-		@Config.Name("Enable JEI Init Mixin (JEI)")
-		@MixinConfig.MixinToggle(lateMixin = "mixins.spartancombat.jei.json", defaultValue = false)
-		@MixinConfig.CompatHandling(
-				modid = "jei",
-				desired = true,
-				reason = "Mod needed for this Mixin to properly work",
-				warnIngame = false //use this if the mixin is for an optional mod dependency that can be skipped with no issue if the mod is not present
-		)
-		public boolean enableJeiMixin = false;
 	}
 
 	public static class ClientConfig {
