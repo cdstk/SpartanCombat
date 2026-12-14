@@ -59,30 +59,6 @@ public class EntityPartAttackedHelper {
     public static EntityEquipmentSlot getSlotTypeForAnyHit(DamageSource damageSource, @Nonnull Entity target) {
         if(damageSource.isExplosion()) return null; // Can't calc from DamageSource
 
-        // Likely Player
-        if("player".equals(damageSource.getDamageType()) && damageSource.getClass().equals(EntityDamageSource.class)) {
-            Entity player = damageSource.getImmediateSource();
-            if(player == null) player = damageSource.getTrueSource();
-
-            if(player != null && player != target)
-                return getSlotTypeForHitScan(player, target);
-        }
-
-        // Likely melee
-        // Quick check that catches Iron Golem (not mob), Slime (no AI task), and Lycanites (Fails both conditions) unlike First Aid
-        if("mob".equals(damageSource.getDamageType()) && damageSource.getClass().equals(EntityDamageSource.class)) {
-            EntityLiving attacker = null;
-            if(damageSource.getImmediateSource() instanceof EntityLiving) {
-                attacker = (EntityLiving) damageSource.getImmediateSource();
-            }
-            else if(damageSource.getTrueSource() instanceof EntityLiving) {
-                attacker = (EntityLiving) damageSource.getTrueSource();
-            }
-
-            if(attacker != null && attacker.getAttackTarget() == target)
-                return getSlotTypeForMeleeHit(attacker, target);
-        }
-
         // Definitely Projectile
         if(damageSource.getImmediateSource() instanceof IProjectile
                 || damageSource.getTrueSource() instanceof IProjectile
@@ -115,6 +91,30 @@ public class EntityPartAttackedHelper {
             else if (ForgeConfigHandler.debug.entityPartAttacked) {
                 SpartanCombat.LOGGER.debug("Incoming Damage is indirect without an entity: {} -> {}", damageSource, target);
             }
+        }
+
+        // Likely Player
+        if("player".equals(damageSource.getDamageType()) && damageSource.getClass().equals(EntityDamageSource.class)) {
+            Entity player = damageSource.getImmediateSource();
+            if(player == null) player = damageSource.getTrueSource();
+
+            if(player != null && player != target)
+                return getSlotTypeForHitScan(player, target);
+        }
+
+        // Likely melee
+        // Quick check that catches Iron Golem (not mob), Slime (no AI task), and Lycanites (Fails both conditions) unlike First Aid
+        if("mob".equals(damageSource.getDamageType()) && damageSource.getClass().equals(EntityDamageSource.class)) {
+            EntityLiving attacker = null;
+            if(damageSource.getImmediateSource() instanceof EntityLiving) {
+                attacker = (EntityLiving) damageSource.getImmediateSource();
+            }
+            else if(damageSource.getTrueSource() instanceof EntityLiving) {
+                attacker = (EntityLiving) damageSource.getTrueSource();
+            }
+
+            if(attacker != null && attacker.getAttackTarget() == target)
+                return getSlotTypeForMeleeHit(attacker, target);
         }
 
         return null;
