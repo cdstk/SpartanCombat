@@ -14,6 +14,18 @@ public class CompatibilityConfig {
     @Config.Name("Spartan Weaponry")
     public SpartanWeaponryConfig spartanWeaponry = new SpartanWeaponryConfig();
 
+    @Config.Comment("Handle Potion Hits in vanilla, improves immunity frame checks and duration effects only apply within 10 remaining duration ticks")
+    @Config.Name("Mixin: Better Survival Potion Hit Handling (Vanilla/Better Survival)")
+    @MixinConfig.MixinToggle(mixinJson = "mixins.spartancombat.bettersurvival.potionhit.json", defaultValue = true)
+    @MixinConfig.CompatHandling(
+            modid = ModLoadedUtil.BETTER_SURVIVAL_MODID,
+            desired = true,
+            reason = "Mod needed for this Mixin to properly work",
+            warnIngame = false
+    )
+    @Config.RequiresMcRestart
+    public boolean betterSurvivalMixinPotion = true;
+
     @Config.Comment("Enable full compatibility with RLCombat")
     @Config.Name("Mixin: RLCombat Compatibility (RLCombat)")
     @MixinConfig.MixinToggle(lateMixin = "mixins.spartancombat.rlcombat.json", defaultValue = true)

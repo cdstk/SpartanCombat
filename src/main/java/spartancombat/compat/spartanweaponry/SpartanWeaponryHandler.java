@@ -24,13 +24,16 @@ import java.util.UUID;
 
 public class SpartanWeaponryHandler {
 
+    // Attribute Modifier is set after right click attack, it should be cleared after
     public static final UUID TWO_HANDED_CHARGE_DMG = UUID.fromString("a4334616-138a-4e1d-84ac-50ee968f5195");
 
+    // Clear Charge Attack Modifier
     @SubscribeEvent(priority = EventPriority.LOWEST, receiveCanceled = true)
     public static void onPlayerAttackEntityLowest(AttackEntityEvent event) {
         if(event.isCanceled()) removeChargeModifier(event.getEntityPlayer());
     }
 
+    // Clear Charge Attack Modifier
     @SubscribeEvent(priority = EventPriority.HIGHEST, receiveCanceled = true)
     public static void onLivingAttackHighest(LivingAttackEvent event) {
         DamageSource damageSource = event.getSource();

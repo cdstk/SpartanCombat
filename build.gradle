@@ -63,6 +63,7 @@ dependencies {
     implementation fg.deobf('io.github.meldexun:betterconfig:1.12.2-1.3.0')
     implementation fg.deobf("curse.maven:fermiumbooter-${fermiumbooter_version}")
 
+    implementation fg.deobf("curse.maven:better-survival-mod-${bettersurvival_version}")
     implementation fg.deobf("curse.maven:reach-fix-${reachfix_version}")
     implementation fg.deobf("curse.maven:rlcombat-${rlcombat_version}")
     implementation fg.deobf("curse.maven:spartan-weaponry-${spartanweaponry_version}")

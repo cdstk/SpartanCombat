@@ -7,6 +7,7 @@ import net.minecraft.util.math.RayTraceResult;
 import net.minecraftforge.common.MinecraftForge;
 import spartancombat.client.BodyPartRenderer;
 import spartancombat.compat.ModLoadedUtil;
+import spartancombat.compat.RLCombatUtil;
 import spartancombat.compat.spartanweaponry.client.SpartanWeaponryHandlerClient;
 
 public class ClientProxy extends CommonProxy {
@@ -25,6 +26,9 @@ public class ClientProxy extends CommonProxy {
             if (mc.objectMouseOver.typeOfHit == RayTraceResult.Type.ENTITY) {
                 mc.playerController.attackEntity(mc.player, mc.objectMouseOver.entityHit);
                 mc.player.swingArm(EnumHand.MAIN_HAND);
+                if (ModLoadedUtil.rlCombat.isLoaded()) {
+                    RLCombatUtil.playMainhandAnimation(mc.player);
+                }
             }
         }
     }

@@ -1,0 +1,16 @@
+{
+  "required": true,
+  "package": "spartancombat.mixin",
+  "refmap": "mixins.spartancombat.refmap.json",
+  "compatibilityLevel": "JAVA_8",
+  "target": "@env(DEFAULT)",
+  "minVersion": "0.8",
+  "mixins": [
+    "bettersurvival.CommonEventHandler_VanillaPotionHitMixin",
+    "bettersurvival.RLCombatCompatEventHandler_VanillaPotionHitMixin",
+    "vanilla.bettersurvival.EntityLivingBase_PotionHitMixin"
+  ],
+  "injectors": {
+    "maxShiftBy": 10
+  }
+}

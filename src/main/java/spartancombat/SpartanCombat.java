@@ -18,7 +18,9 @@ import spartancombat.proxy.CommonProxy;
         modid = Tags.MODID,
         version = Tags.VERSION,
         name = Tags.NAME,
-        dependencies = "required-after:fermiumbooter@[1.5.2,);"
+        dependencies =
+                "required-after:fermiumbooter@[1.5.2,);" +
+                "required-after:betterconfig@[1.3.0,);"
 )
 public class SpartanCombat {
     public static final Logger LOGGER = LogManager.getLogger();
