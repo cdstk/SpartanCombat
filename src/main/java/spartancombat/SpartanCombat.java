@@ -8,34 +8,38 @@ import net.minecraftforge.fml.common.event.FMLPostInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import spartancombat.compat.ModLoadedUtil;
+import spartancombat.compat.spartanweaponry.RLCombatSpartanHandler;
+import spartancombat.compat.spartanweaponry.SpartanWeaponryHandler;
 import spartancombat.handlers.AttackBodyPartHandler;
-import spartancombat.handlers.ModRegistry;
 import spartancombat.proxy.CommonProxy;
 
 @Mod(
-        modid = SpartanCombat.MODID,
-        version = SpartanCombat.VERSION,
-        name = SpartanCombat.NAME,
+        modid = Tags.MODID,
+        version = Tags.VERSION,
+        name = Tags.NAME,
         dependencies = "required-after:fermiumbooter@[1.5.2,);"
 )
 public class SpartanCombat {
-    public static final String MODID = "spartancombat";
-    public static final String VERSION = "0.0.0";
-    public static final String NAME = "SpartanCombat";
     public static final Logger LOGGER = LogManager.getLogger();
     public static boolean completedLoading = false;
 	
     @SidedProxy(clientSide = "spartancombat.proxy.ClientProxy", serverSide = "spartancombat.proxy.CommonProxy")
     public static CommonProxy PROXY;
 	
-	@Instance(MODID)
+	@Instance(Tags.MODID)
 	public static SpartanCombat instance;
 	
 	@Mod.EventHandler
     public void preInit(FMLPreInitializationEvent event) {
-        ModRegistry.init();
-
         MinecraftForge.EVENT_BUS.register(AttackBodyPartHandler.class);
+
+        if(ModLoadedUtil.spartanWeaponry.isLoaded()) {
+            MinecraftForge.EVENT_BUS.register(SpartanWeaponryHandler.class);
+            if(ModLoadedUtil.rlCombat.isLoaded()) {
+                MinecraftForge.EVENT_BUS.register(RLCombatSpartanHandler.class);
+            }
+        }
 
         SpartanCombat.PROXY.preInit();
     }

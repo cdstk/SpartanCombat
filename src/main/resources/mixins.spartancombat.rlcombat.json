@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "package": "spartancombat.mixin",
+  "refmap": "mixins.spartancombat.refmap.json",
+  "compatibilityLevel": "JAVA_8",
+  "target": "@env(DEFAULT)",
+  "minVersion": "0.8",
+  "mixins": [
+    "rlcombat.Helpers_CompatMixins"
+  ],
+  "injectors": {
+    "maxShiftBy": 10
+  }
+}

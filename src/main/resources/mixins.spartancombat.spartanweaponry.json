@@ -6,7 +6,9 @@
   "target": "@env(DEFAULT)",
   "minVersion": "0.8",
   "mixins": [
-    "vanilla.EntityPlayerMixin"
+    "spartanweaponry.ItemGreatSword_CompatMixin",
+    "spartanweaponry.ItemSwordBase_CompatMixin",
+    "spartanweaponry.WeaponHelper_SweepMixin"
   ],
   "injectors": {
     "maxShiftBy": 10

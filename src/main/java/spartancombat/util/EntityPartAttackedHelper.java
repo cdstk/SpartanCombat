@@ -15,7 +15,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.util.math.Vec3d;
 import spartancombat.SpartanCombat;
-import spartancombat.handlers.ForgeConfigHandler;
+import spartancombat.config.ConfigHandler;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -55,6 +55,23 @@ public class EntityPartAttackedHelper {
         return entity.isSneaking() ? SNEAKING_BOXES : NORMAL_BOXES;
     }
 
+    public static double getBoundingBoxDistance(AxisAlignedBB a, AxisAlignedBB b) {
+        double dx = axisGap(a.minX, a.maxX, b.minX, b.maxX);
+        double dy = axisGap(a.minY, a.maxY, b.minY, b.maxY);
+        double dz = axisGap(a.minZ, a.maxZ, b.minZ, b.maxZ);
+        return Math.sqrt(dx * dx + dy * dy + dz * dz);
+    }
+
+    private static double axisGap(double minA, double maxA, double minB, double maxB) {
+        if (maxA < minB) {
+            return minB - maxA;
+        }
+        if (maxB < minA) {
+            return minA - maxB;
+        }
+        return 0.0;
+    }
+
     @Nullable
     public static EntityEquipmentSlot getSlotTypeForAnyHit(DamageSource damageSource, @Nonnull Entity target) {
         if(damageSource.isExplosion()) return null; // Can't calc from DamageSource
@@ -70,7 +87,7 @@ public class EntityPartAttackedHelper {
 
             if(projectile != null)
                 return getSlotTypeForProjectileHit(projectile, target);
-            else if (ForgeConfigHandler.debug.entityPartAttacked) {
+            else if (ConfigHandler.debug.bodyPartLog) {
                 SpartanCombat.LOGGER.debug("Incoming Damage is projectile without an entity: {} -> {}", damageSource, target);
             }
         }
@@ -88,7 +105,7 @@ public class EntityPartAttackedHelper {
             // Probably Projectile
             else if(damageSource.getTrueSource() != null)
                 return getSlotTypeForProjectileHit(damageSource.getTrueSource(), target);
-            else if (ForgeConfigHandler.debug.entityPartAttacked) {
+            else if (ConfigHandler.debug.bodyPartLog) {
                 SpartanCombat.LOGGER.debug("Incoming Damage is indirect without an entity: {} -> {}", damageSource, target);
             }
         }
@@ -144,13 +161,13 @@ public class EntityPartAttackedHelper {
                 }
             }
             if (bestSlot != null) {
-                if (ForgeConfigHandler.debug.entityPartAttacked) {
+                if (ConfigHandler.debug.bodyPartLog) {
                     SpartanCombat.LOGGER.debug("getSlotTypeForProjectileHit: Inflation: {} best slot: {}", inflation, bestSlot);
                 }
                 return bestSlot;
             }
         }
-        if (ForgeConfigHandler.debug.entityPartAttacked) {
+        if (ConfigHandler.debug.bodyPartLog) {
             SpartanCombat.LOGGER.debug("getSlotTypeForProjectileHit: Not found!");
         }
         return null;
@@ -195,13 +212,13 @@ public class EntityPartAttackedHelper {
                 }
             }
             if (bestSlot != null) {
-                if (ForgeConfigHandler.debug.entityPartAttacked) {
+                if (ConfigHandler.debug.bodyPartLog) {
                     SpartanCombat.LOGGER.debug("getSlotTypeForHitScan: Inflation: {} best slot: {}", inflation, bestSlot);
                 }
                 return bestSlot;
             }
         }
-        if (ForgeConfigHandler.debug.entityPartAttacked) {
+        if (ConfigHandler.debug.bodyPartLog) {
             SpartanCombat.LOGGER.debug("getSlotTypeForHitScan: Not found!");
         }
         return null;
@@ -231,7 +248,7 @@ public class EntityPartAttackedHelper {
                 }
             }
 
-            if (ForgeConfigHandler.debug.entityPartAttacked) {
+            if (ConfigHandler.debug.bodyPartLog) {
                 SpartanCombat.LOGGER.debug("getSlotTypeForMeleeHit: Has distribution with {}", bestSlot);
             }
 
@@ -239,7 +256,7 @@ public class EntityPartAttackedHelper {
                 return bestSlot;
             else if(target.posY > attacker.posY && (target.posY - attacker.posY) < attacker.width * 2F) {
                 // HACK: y is at the bottom of the aabb of mobs, so the range of mobs to your feet is larger than the range of them to your head
-                if (ForgeConfigHandler.debug.entityPartAttacked) {
+                if (ConfigHandler.debug.bodyPartLog) {
                     SpartanCombat.LOGGER.debug("Hack adding feet");
                 }
                 return EntityEquipmentSlot.FEET;

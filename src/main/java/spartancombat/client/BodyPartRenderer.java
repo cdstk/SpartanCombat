@@ -12,7 +12,7 @@ import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.world.World;
 import net.minecraftforge.client.event.RenderWorldLastEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
-import spartancombat.handlers.ForgeConfigHandler;
+import spartancombat.config.ConfigHandler;
 import spartancombat.util.EntityPartAttackedHelper;
 
 import java.util.List;
@@ -31,7 +31,7 @@ public class BodyPartRenderer {
     public static void onRenderWorldLastEvent(RenderWorldLastEvent event) {
         Minecraft mc = Minecraft.getMinecraft();
         if(!mc.getRenderManager().isDebugBoundingBox()) return;
-        if(!ForgeConfigHandler.debug.entityPartAttacked) return;
+        if(!ConfigHandler.debug.bodyPartRender) return;
 
         float partialTicks = event.getPartialTicks();
         double camX = mc.getRenderManager().viewerPosX;
