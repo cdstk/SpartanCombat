@@ -25,13 +25,15 @@ public class RLCombatSpartanHandler {
                 int level = ((WeaponProperty) property).getLevel() + startingLevel;
                 if(level >= 0) {
                     int sweepingEdge = EnchantmentHelper.getMaxEnchantmentLevel(Enchantments.SWEEPING, player);
-                    level += sweepingEdge;
-                    if(level >= 3) if(!event.getDoSweep()) event.setDoSweep(true);
-                    if(level >= 2) if(!event.getDoSweep() && player.onGround && tgtDistDelta < player.getAIMoveSpeed()) event.setDoSweep(true);
-                    if(level >= 1) if(event.getSweepModifier() < 1.0F) event.setSweepModifier(1.0F);
+                    if(sweepingEdge >= 1) {
+                        level += sweepingEdge;
+                        if(level >= 3) if(!event.getDoSweep()) event.setDoSweep(true);
+                        if(level >= 2) if(!event.getDoSweep() && player.onGround && tgtDistDelta < player.getAIMoveSpeed()) event.setDoSweep(true);
+                        if(level >= 1) if(event.getSweepModifier() < 1.0F) event.setSweepModifier(1.0F);
 
-                    level = level - 3;
-                    if(level > 0) event.setSweepingAABB(event.getSweepingAABB().grow(level * ConfigHandler.compat.spartanWeaponry.enhanceSweepingAoE));
+                        level = level - 3;
+                        if(level > 0) event.setSweepingAABB(event.getSweepingAABB().grow(level * ConfigHandler.compat.spartanWeaponry.enhanceSweepingAoE));
+                    }
                 }
             }
         });

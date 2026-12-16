@@ -64,7 +64,7 @@ public class SpartanWeaponryHandler {
         if(ModLoadedUtil.rlCombat.isLoaded() && !RLCombatUtil.isWithinJumpCritRange(player, event.getTarget())) return;
         ItemStack itemStack = player.getHeldItemMainhand();
 
-        for(SpartanBodyCritEntry config : ConfigHandler.compat.spartanWeaponry.bodyPartCritical) {
+        for(SpartanBodyCritEntry config : ConfigHandler.compat.spartanWeaponry.bodyPartCriticalProps) {
             if(SpartanWeaponryUtil.getFirstWeaponPropertyWithType(itemStack, config.type) != null) {
                 EntityEquipmentSlot slotHit = AttackBodyPartHandler.getClickedSlot(player);
                 if(slotHit != null) {

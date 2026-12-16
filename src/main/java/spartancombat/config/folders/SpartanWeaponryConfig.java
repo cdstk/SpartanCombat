@@ -16,10 +16,11 @@ public class SpartanWeaponryConfig {
 
     @Config.Comment({
             "Spartan Weapon Properties that can guarantee Critical Hits when attacking a \"Body Part\"",
-            "    Body Part - A relative position on the target's hitbox"
+            "    Body Part - A relative position on the target's hitbox",
+            "    RLCombat's \"Jump Crit Max Distance\" will restrict Body Part Crits"
     })
     @Config.Name("Body Part Critical Properties")
-    public Set<SpartanBodyCritEntry> bodyPartCritical = Sets.newLinkedHashSet(ImmutableSet.<SpartanBodyCritEntry>builder()
+    public Set<SpartanBodyCritEntry> bodyPartCriticalProps = Sets.newLinkedHashSet(ImmutableSet.<SpartanBodyCritEntry>builder()
             .add(new SpartanBodyCritEntry("extra_damage_head", EntityEquipmentSlot.HEAD))
             .add(new SpartanBodyCritEntry("extra_damage_chest", EntityEquipmentSlot.CHEST))
             .build());

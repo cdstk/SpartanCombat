@@ -93,7 +93,7 @@ public class SpartanWeaponryUtil {
             IWeaponPropertyContainer<?> propertyContainer = (IWeaponPropertyContainer<?>) item;
             return propertyContainer.getFirstWeaponPropertyWithType(getWeaponPropertyStringObject(type));
         }
-        return false;
+        return null;
     }
 
     /** Null or size > 0 **/

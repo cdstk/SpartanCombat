@@ -2,6 +2,7 @@ package spartancombat.config;
 
 import meldexun.betterconfig.api.BetterConfig;
 import meldexun.betterconfig.api.BetterConfigManager;
+import net.minecraft.util.EnumFacing;
 import net.minecraftforge.common.config.Config;
 import net.minecraftforge.fml.client.event.ConfigChangedEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -11,6 +12,9 @@ import spartancombat.config.folders.CompatibilityConfig;
 
 @BetterConfig(modid = Tags.MODID, version = Tags.CFG_VERSION)
 public class ConfigHandler {
+
+	@Config.Name("Client")
+	public static final ClientConfig client = new ClientConfig();
 	
 	@Config.Name("Mod Compatibility")
 	public static final CompatibilityConfig compat = new CompatibilityConfig();
@@ -27,6 +31,21 @@ public class ConfigHandler {
 		@Config.Comment("Debug Logger for the mechanic, based on First Aid's Player Body Parts")
 		@Config.Name("Entity Body Part Attacked Logger")
 		public boolean bodyPartLog = false;
+	}
+
+	public static class ClientConfig {
+
+		@Config.Comment({
+				"Location of the indicator:",
+				"    UP - Disabled",
+				"    DOWN - Hotbar",
+				"    NORTH - Above Crosshair",
+				"    EAST - Right of Crosshair Attack Indicator",
+				"    SOUTH - Below Crosshair Attack Indicator",
+				"    WEST - Left of Crosshair Attack Indicator",
+		})
+		@Config.Name("Spartan Two Hand Charge Indicator")
+		public EnumFacing spartanChargeIndicator = EnumFacing.NORTH;
 	}
 
 	@Mod.EventBusSubscriber(modid = Tags.MODID)
