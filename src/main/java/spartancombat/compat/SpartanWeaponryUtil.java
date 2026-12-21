@@ -3,9 +3,13 @@ package spartancombat.compat;
 import com.oblivioussp.spartanweaponry.api.IWeaponPropertyContainer;
 import com.oblivioussp.spartanweaponry.api.WeaponProperties;
 import com.oblivioussp.spartanweaponry.api.weaponproperty.WeaponProperty;
+import com.oblivioussp.spartanweaponry.util.EntityDamageSourceIndirectArmorPiercing;
+import com.oblivioussp.spartanweaponry.util.IDamageSourceArmorPiercing;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.DamageSource;
 import net.minecraft.util.EnumHand;
 
 import java.util.ArrayList;
@@ -124,5 +128,17 @@ public class SpartanWeaponryUtil {
             return 0.0D;
         }
         return reachProperty.getMagnitude() - 5.0D;
+    }
+
+    public static float getDamageSourcePiercing(DamageSource source) {
+        float percent = 0.0F;
+        if(source instanceof IDamageSourceArmorPiercing) {
+            percent = ((IDamageSourceArmorPiercing)source).getPercentage();
+        }
+        return percent;
+    }
+
+    public static DamageSource causePenetrationDamage(String damageTypeIn, Entity source, Entity indirectEntityIn, float piercingPercentage) {
+        return new EntityDamageSourceIndirectArmorPiercing(damageTypeIn, source, indirectEntityIn, piercingPercentage).setMagicDamage();
     }
 }

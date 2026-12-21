@@ -1,0 +1,114 @@
+package spartancombat.mixin.bettersurvival.weapontraits;
+
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.sugar.Local;
+import com.mujmajnkraft.bettersurvival.items.ItemHammer;
+import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.SharedMonsterAttributes;
+import net.minecraft.entity.ai.attributes.IAttributeInstance;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.potion.PotionEffect;
+import net.minecraft.util.EnumActionResult;
+import net.minecraft.util.EnumFacing;
+import net.minecraft.util.EnumHand;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.World;
+import net.minecraftforge.event.ForgeEventFactory;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Constant;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
+import org.spongepowered.asm.mixin.injection.ModifyConstant;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import spartancombat.config.ConfigHandler;
+import spartancombat.config.data.PotionEffectEntry;
+
+@Mixin(ItemHammer.class)
+public abstract class ItemHammer_ConfigMixin {
+
+    @Inject(
+            method = "onItemUse",
+            at = @At("HEAD"),
+            cancellable = true
+    )
+    private void spartanCombat_betterSurvivalItemHammer_onItemUseServerOnly(EntityPlayer playerIn, World worldIn, BlockPos pos, EnumHand hand, EnumFacing facing, float hitX, float hitY, float hitZ, CallbackInfoReturnable<EnumActionResult> cir){
+        if(worldIn.isRemote) cir.setReturnValue(hand == EnumHand.OFF_HAND ? EnumActionResult.FAIL : EnumActionResult.SUCCESS);
+        Vec3d config = ConfigHandler.compat.betterSurvival.hammerGroundSlamCost;
+        if(config.z != 0.0D)
+            if(playerIn.getCooledAttackStrength(0.5F) < config.z)
+                cir.setReturnValue(EnumActionResult.FAIL);
+    }
+
+    @ModifyConstant(
+            method = "onItemUse",
+            constant = @Constant(doubleValue = 9.0)
+    )
+    private double spartanCombat_betterSurvivalItemHammer_onItemUseRangeAABB(double constant, @Local(name = "d") float slamRange){
+        return ConfigHandler.compat.betterSurvival.hammerGroundSlamRangeFix ? slamRange : constant;
+    }
+
+    @ModifyConstant(
+            method = "onItemUse",
+            constant = @Constant(floatValue = 2.0F, ordinal = 0)
+    )
+    private float spartanCombat_betterSurvivalItemHammer_onItemUseRangeSqFix(float constant, @Local(name = "d") float slamRange){
+        return ConfigHandler.compat.betterSurvival.hammerGroundSlamRangeFix ? slamRange : constant;
+    }
+
+    @ModifyArg(
+            method = "onItemUse",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/EntityLivingBase;attackEntityFrom(Lnet/minecraft/util/DamageSource;F)Z"),
+            index = 1
+    )
+    private float spartanCombat_betterSurvivalItemHammer_onItemUseSlamDamage(float amount, @Local(argsOnly = true) EntityPlayer playerIn, @Local(argsOnly = true) BlockPos pos, @Local(name = "d") float range, @Local EntityLivingBase target){
+        Vec3d config = ConfigHandler.compat.betterSurvival.hammerGroundSlam;
+        if(config.x != -1.0D) {
+            IAttributeInstance attribute = playerIn.getEntityAttribute(SharedMonsterAttributes.ATTACK_DAMAGE);
+            if(attribute != null) {
+                double slamDamage = (attribute.getAttributeValue() * (1.0D - config.x)) + config.y;
+                double distFactor = target.getDistanceSq(pos) / (range * range);
+                slamDamage *= Math.max(0.0D, 1.0D - (distFactor * config.z));
+                amount = (float) slamDamage;
+            }
+        }
+        return amount;
+    }
+
+    @ModifyArg(
+            method = "onItemUse",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/EntityLivingBase;addPotionEffect(Lnet/minecraft/potion/PotionEffect;)V")
+    )
+    private PotionEffect spartanCombat_betterSurvivalItemHammer_onItemUseSlamStun(PotionEffect potioneffectIn){
+        PotionEffectEntry stun = ConfigHandler.compat.betterSurvival.hammerStun;
+        return stun.getPotionEffect() != null ? new PotionEffect(stun.getPotionEffect()) : potioneffectIn;
+    }
+
+    @ModifyExpressionValue(
+            method = "onItemUse",
+            at = @At(value = "FIELD", target = "Lnet/minecraft/entity/player/PlayerCapabilities;allowEdit:Z")
+    )
+    private boolean spartanCombat_betterSurvivalItemHammer_onItemUseGriefFix(boolean allowEdit, EntityPlayer playerIn, World worldIn){
+        if(ConfigHandler.compat.betterSurvival.hammerGroundSlamGriefFix) {
+            allowEdit = allowEdit && ForgeEventFactory.getMobGriefingEvent(worldIn, playerIn);
+        }
+        return allowEdit;
+    }
+
+    @ModifyConstant(
+            method = "onItemUse",
+            constant = @Constant(intValue = 10)
+    )
+    private int spartanCombat_betterSurvivalItemHammer_onItemUseDura(int constant){
+        return (int) ConfigHandler.compat.betterSurvival.hammerGroundSlamCost.x;
+    }
+
+    @ModifyConstant(
+            method = "onItemUse",
+            constant = @Constant(intValue = 200)
+    )
+    private int spartanCombat_betterSurvivalItemHammer_onItemUseCooldown(int constant){
+        return (int) ConfigHandler.compat.betterSurvival.hammerGroundSlamCost.y;
+    }
+}

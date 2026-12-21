@@ -4,9 +4,16 @@ import fermiumbooter.annotations.MixinConfig;
 import net.minecraftforge.common.config.Config;
 import spartancombat.Tags;
 import spartancombat.compat.ModLoadedUtil;
+import spartancombat.config.ConfigHandler;
 
 @MixinConfig(name = Tags.MODID)
 public class CompatibilityConfig {
+
+    public static final String NAME = "Mod Compatibility";
+    public static final String DIR = ConfigHandler.ROOT + "." + NAME;
+
+    @Config.Name(BetterSurvivalConfig.NAME)
+    public BetterSurvivalConfig betterSurvival = new BetterSurvivalConfig();
 
     @Config.Name("RLCombat")
     public RLCombatConfig rlcombat = new RLCombatConfig();
@@ -49,4 +56,48 @@ public class CompatibilityConfig {
     )
     @Config.RequiresMcRestart
     public boolean spartanMixinCompat = true;
+
+    @Config.Comment({
+            "Enable full compatibility with Better Survival",
+            "Adds:",
+            "    Generic Weapon Trait toggles for Assassinate, Bash, Combo, and Disarm, any weapon can use them",
+            "    Assassinate and Dagger Backstab configurable",
+            "    Bash Stun and Ground Slam Stun separated and configurable",
+            "    Battle Axe giving a Right-Click like Hammer, performs Disarming Cleave AoE",
+            "    Disarm overhauled to affect Armor, inflicts Damage Over Time is vulnerable",
+            "    Education passive in Offhand like So Many Enchantment's Adept Enchantment",
+            "Fixes:",
+            "    Hammer Ground Slam Damaging on Clientside",
+            "    Hammer Ground Slam Respects Griefing Rules",
+            "    Hammer Ground Slam AoE Range checking square instead of square root distance"
+    })
+    @Config.Name("Mixin: Better Survival Compatibility (Better Survival)")
+    @MixinConfig.MixinToggle(lateMixin = "mixins.spartancombat.bettersurvival.json", defaultValue = true)
+    @MixinConfig.CompatHandling(
+            modid = ModLoadedUtil.BETTER_SURVIVAL_MODID,
+            desired = true,
+            reason = "Mod needed for this Mixin to properly work",
+            warnIngame = false
+    )
+    public boolean betterSurvivalMixinTraits = true;
+
+    @Config.Comment({
+            "Enables usage of the [" + BetterSurvivalConfig.BS_TRAIT_SPARTAN_NAME + "] config",
+            "Spartan Weaponry Properties can be configured to use Better Survival Weapon Enchantments and Traits"
+    })
+    @Config.Name("Mixin: Spartan Weaponry Better Survival Traits (Better Survival/Spartan Weaponry)")
+    @MixinConfig.MixinToggle(lateMixin = "mixins.spartancombat.bettersurvival.spartanenchant.json", defaultValue = true)
+    @MixinConfig.CompatHandling(
+            modid = ModLoadedUtil.BETTER_SURVIVAL_MODID,
+            desired = true,
+            reason = "Mod needed for this Mixin to properly work",
+            warnIngame = false
+    )
+    @MixinConfig.CompatHandling(
+            modid = ModLoadedUtil.SPARTAN_WEAPONRY_MODID,
+            desired = true,
+            reason = "Mod needed for this Mixin to properly work",
+            warnIngame = false
+    )
+    public boolean betterSurvivalMixinSpartan = true;
 }

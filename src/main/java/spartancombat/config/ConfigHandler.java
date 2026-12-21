@@ -13,10 +13,13 @@ import spartancombat.config.folders.CompatibilityConfig;
 @BetterConfig(modid = Tags.MODID, version = Tags.CFG_VERSION)
 public class ConfigHandler {
 
+	@Config.Ignore
+	public static final String ROOT = "general";
+
 	@Config.Name("Client")
 	public static final ClientConfig client = new ClientConfig();
 	
-	@Config.Name("Mod Compatibility")
+	@Config.Name(CompatibilityConfig.NAME)
 	public static final CompatibilityConfig compat = new CompatibilityConfig();
 
 	@Config.Name("Debug")
@@ -55,6 +58,8 @@ public class ConfigHandler {
 		public static void onConfigChanged(ConfigChangedEvent.OnConfigChangedEvent event) {
 			if(event.getModID().equals(Tags.MODID)) {
 				BetterConfigManager.sync(Tags.MODID);
+
+				ConfigHandler.compat.betterSurvival.onConfigChange();
 			}
 		}
 	}

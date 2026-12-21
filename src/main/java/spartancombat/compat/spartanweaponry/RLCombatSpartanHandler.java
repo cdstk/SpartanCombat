@@ -14,7 +14,7 @@ import spartancombat.config.ConfigHandler;
 public class RLCombatSpartanHandler {
 
     @SubscribeEvent(priority = EventPriority.LOW) // Run after Spartan Builtin
-    public static void onSweepAttack(RLCombatSweepEvent event) {
+    public static void onRLCombatSweep(RLCombatSweepEvent event) {
         EntityPlayer player = event.getEntityPlayer();
         ItemStack itemStack = event.getItemStack();
         double tgtDistDelta = player.distanceWalkedModified - player.prevDistanceWalkedModified;

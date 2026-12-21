@@ -9,6 +9,9 @@ import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import spartancombat.compat.ModLoadedUtil;
+import spartancombat.compat.bettersurvival.BetterSurvivalHandler;
+import spartancombat.compat.bettersurvival.RLCombatBetterSurvivalHandler;
+import spartancombat.compat.rlcombat.RLCombatHandler;
 import spartancombat.compat.spartanweaponry.RLCombatSpartanHandler;
 import spartancombat.compat.spartanweaponry.SpartanWeaponryHandler;
 import spartancombat.handlers.AttackBodyPartHandler;
@@ -38,12 +41,14 @@ public class SpartanCombat {
         MinecraftForge.EVENT_BUS.register(AttackBodyPartHandler.class);
         MinecraftForge.EVENT_BUS.register(CommonHandler.class);
 
-        if(ModLoadedUtil.spartanWeaponry.isLoaded()) {
-            MinecraftForge.EVENT_BUS.register(SpartanWeaponryHandler.class);
-            if(ModLoadedUtil.rlCombat.isLoaded()) {
-                MinecraftForge.EVENT_BUS.register(RLCombatSpartanHandler.class);
-            }
-        }
+        registerIfModsPresent(BetterSurvivalHandler.class, ModLoadedUtil.betterSurvival);
+        registerIfModsPresent(RLCombatBetterSurvivalHandler.class, ModLoadedUtil.betterSurvival, ModLoadedUtil.rlCombat);
+
+        registerIfModsPresent(RLCombatHandler.class, ModLoadedUtil.rlCombat);
+
+        registerIfModsPresent(SpartanWeaponryHandler.class, ModLoadedUtil.spartanWeaponry);
+        registerIfModsPresent(RLCombatSpartanHandler.class, ModLoadedUtil.spartanWeaponry, ModLoadedUtil.rlCombat);
+
 
         SpartanCombat.PROXY.preInit();
     }
@@ -51,5 +56,11 @@ public class SpartanCombat {
     @Mod.EventHandler
     public void postInit(FMLPostInitializationEvent event) {
         completedLoading = true;
+    }
+
+    private static void registerIfModsPresent(Class<?> classToRegister, ModLoadedUtil.LoadedContainer... dependencies) {
+        for (ModLoadedUtil.LoadedContainer dependency : dependencies)
+            if(!dependency.isLoaded()) return;
+        MinecraftForge.EVENT_BUS.register(classToRegister);
     }
 }
