@@ -12,6 +12,7 @@ import spartancombat.compat.ModLoadedUtil;
 import spartancombat.compat.spartanweaponry.RLCombatSpartanHandler;
 import spartancombat.compat.spartanweaponry.SpartanWeaponryHandler;
 import spartancombat.handlers.AttackBodyPartHandler;
+import spartancombat.handlers.CommonHandler;
 import spartancombat.proxy.CommonProxy;
 
 @Mod(
@@ -35,6 +36,7 @@ public class SpartanCombat {
 	@Mod.EventHandler
     public void preInit(FMLPreInitializationEvent event) {
         MinecraftForge.EVENT_BUS.register(AttackBodyPartHandler.class);
+        MinecraftForge.EVENT_BUS.register(CommonHandler.class);
 
         if(ModLoadedUtil.spartanWeaponry.isLoaded()) {
             MinecraftForge.EVENT_BUS.register(SpartanWeaponryHandler.class);

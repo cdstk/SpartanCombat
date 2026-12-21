@@ -41,6 +41,10 @@ public class SpartanWeaponryUtil {
         return "";
     }
 
+    public static boolean hasSpartanProperties(ItemStack stack) {
+        return stack.getItem() instanceof IWeaponPropertyContainer;
+    }
+
     public static Object getAnyWeaponPropertyFromList(ItemStack stack, List<String> types) {
         for(String type : types) {
             Object property = getFirstWeaponPropertyWithType(stack, type);

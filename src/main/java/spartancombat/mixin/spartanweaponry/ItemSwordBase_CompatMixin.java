@@ -26,7 +26,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import spartancombat.SpartanCombat;
 import spartancombat.Tags;
 import spartancombat.api.SpartanCombatAPI;
-import spartancombat.compat.spartanweaponry.SpartanWeaponryHandler;
 import spartancombat.config.ConfigHandler;
 
 @Mixin(ItemSwordBase.class)
@@ -70,7 +69,7 @@ public abstract class ItemSwordBase_CompatMixin extends ItemSword {
                     if(property != null) {
                         EntityPlayer attacker = (EntityPlayer) entityLiving;
                         IAttributeInstance atkDmg = attacker.getEntityAttribute(SharedMonsterAttributes.ATTACK_DAMAGE);
-                        if(atkDmg != null && atkDmg.getModifier(SpartanWeaponryHandler.TWO_HANDED_CHARGE_DMG) == null) {
+                        if(atkDmg != null && atkDmg.getModifier(SpartanCombatAPI.getSWTwoHandedChargeUUID()) == null) {
                             float magnitude = property.getMagnitude();
                             float chargeTicks = this.getMaxItemUseDuration(stack) - timeLeft;
                             float chargeStrength = SpartanCombatAPI.getTwoHandedChargeMaxDamage(magnitude)
@@ -78,7 +77,7 @@ public abstract class ItemSwordBase_CompatMixin extends ItemSword {
 
                             if(chargeStrength > 0) {
                                 atkDmg.applyModifier(new AttributeModifier(
-                                        SpartanWeaponryHandler.TWO_HANDED_CHARGE_DMG,
+                                        SpartanCombatAPI.getSWTwoHandedChargeUUID(),
                                         Tags.MODID + WeaponProperties.PROPERTY_TYPE_TWO_HANDED,
                                         chargeStrength,
                                         2

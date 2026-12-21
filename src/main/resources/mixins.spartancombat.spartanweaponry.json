@@ -8,6 +8,7 @@
   "mixins": [
     "spartanweaponry.ItemGreatSword_CompatMixin",
     "spartanweaponry.ItemSwordBase_CompatMixin",
+    "spartanweaponry.ItemSwordBase_PropLookupFixMixin",
     "spartanweaponry.WeaponHelper_SweepMixin"
   ],
   "injectors": {

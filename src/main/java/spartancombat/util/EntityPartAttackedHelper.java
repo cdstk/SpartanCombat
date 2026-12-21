@@ -6,6 +6,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLiving;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.IProjectile;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.inventory.EntityEquipmentSlot;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.EntityDamageSource;
@@ -115,22 +116,33 @@ public class EntityPartAttackedHelper {
             Entity player = damageSource.getImmediateSource();
             if(player == null) player = damageSource.getTrueSource();
 
-            if(player != null && player != target)
-                return getSlotTypeForHitScan(player, target);
+            // Probably Melee
+            if(player instanceof EntityPlayer) {
+                if(player != target) {
+                    // Check for left click, then assume Sweeping
+                    EntityEquipmentSlot hitScanSlot = getSlotTypeForHitScan(player, target);
+                    return hitScanSlot != null ? hitScanSlot : getSlotTypeForMeleeHit(player, target);
+                }
+                else
+                    return getSlotTypeForProjectileHit(player, target);
+            }
+            if(player != null)
+                return getSlotTypeForMeleeHit(player, target);
         }
 
         // Likely melee
         // Quick check that catches Iron Golem (not mob), Slime (no AI task), and Lycanites (Fails both conditions) unlike First Aid
         if("mob".equals(damageSource.getDamageType()) && damageSource.getClass().equals(EntityDamageSource.class)) {
-            EntityLiving attacker = null;
-            if(damageSource.getImmediateSource() instanceof EntityLiving) {
-                attacker = (EntityLiving) damageSource.getImmediateSource();
-            }
-            else if(damageSource.getTrueSource() instanceof EntityLiving) {
-                attacker = (EntityLiving) damageSource.getTrueSource();
-            }
+            Entity attacker = damageSource.getImmediateSource();
+            if(!(attacker instanceof EntityLivingBase)) attacker = damageSource.getTrueSource();
 
-            if(attacker != null && attacker.getAttackTarget() == target)
+            if(attacker instanceof EntityLiving) {
+                if(((EntityLiving) attacker).getAttackTarget() == target)
+                    return getSlotTypeForMeleeHit(attacker, target);
+                else
+                    return getSlotTypeForProjectileHit(attacker, target);
+            }
+            else if(attacker != null)
                 return getSlotTypeForMeleeHit(attacker, target);
         }
 
@@ -225,7 +237,7 @@ public class EntityPartAttackedHelper {
     }
 
     @Nullable
-    public static EntityEquipmentSlot getSlotTypeForMeleeHit(EntityLiving attacker, Entity target) {
+    public static EntityEquipmentSlot getSlotTypeForMeleeHit(Entity attacker, Entity target) {
         Map<EntityEquipmentSlot, double[]> boxes = EntityPartAttackedHelper.getBoxes(target);
         if (!boxes.isEmpty()) {
             AxisAlignedBB modAABB = attacker.getEntityBoundingBox().grow(attacker.width * 2F + target.width, 0, attacker.width * 2F + target.width);
