@@ -7,8 +7,7 @@
   "minVersion": "0.8",
   "mixins": [
     "bettersurvival.CommonEventHandler_VanillaPotionHitMixin",
-    "bettersurvival.RLCombatCompatEventHandler_VanillaPotionHitMixin",
-    "vanilla.bettersurvival.EntityLivingBase_PotionHitMixin"
+    "bettersurvival.RLCombatCompatEventHandler_VanillaPotionHitMixin"
   ],
   "injectors": {
     "maxShiftBy": 10

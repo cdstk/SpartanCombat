@@ -16,7 +16,7 @@ public class CompatibilityConfig {
 
     @Config.Comment("Handle Potion Hits in vanilla, improves immunity frame checks and duration effects only apply within 10 remaining duration ticks")
     @Config.Name("Mixin: Better Survival Potion Hit Handling (Vanilla/Better Survival)")
-    @MixinConfig.MixinToggle(mixinJson = "mixins.spartancombat.bettersurvival.potionhit.json", defaultValue = true)
+    @MixinConfig.MixinToggle(earlyMixin = "mixins.spartancombat.bettersurvival.vanilla.potionhit.json", lateMixin = "mixins.spartancombat.bettersurvival.potionhit.json", defaultValue = true)
     @MixinConfig.CompatHandling(
             modid = ModLoadedUtil.BETTER_SURVIVAL_MODID,
             desired = true,
