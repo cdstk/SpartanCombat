@@ -6,6 +6,9 @@ import com.mujmajnkraft.bettersurvival.items.ItemNunchaku;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.DamageSource;
+import net.minecraftforge.event.entity.living.LivingAttackEvent;
+import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.living.PotionEvent;
@@ -16,6 +19,10 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import spartancombat.compat.BetterSurvivalUtil;
 import spartancombat.compat.ModLoadedUtil;
 import spartancombat.config.ConfigHandler;
+import spartancombat.mixininterface.IDamageSource_PenetrationPairMixin;
+import spartancombat.mixininterface.IEntityLivingBase_HurtResistantMixin;
+import spartancombat.util.DamageSources;
+import spartancombat.util.damagesource.PenetrationDamageSource;
 
 public class BetterSurvivalHandler {
 
@@ -59,6 +66,41 @@ public class BetterSurvivalHandler {
 
         if(isStrong)
             BetterSurvivalUtil.onComboAttack(player, player.getHeldItemMainhand());
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGH)
+    public static void onLivingAttackHigh(LivingAttackEvent event) {
+        EntityLivingBase victim = event.getEntityLiving();
+        if(victim.world.isRemote) return;
+        DamageSource source = event.getSource();
+
+        // Penetration: More injects compared to spartan/sme piercing but intended to keep original quirks
+        if(ConfigHandler.compat.betterSurvivalMixinPenetration && !(source instanceof PenetrationDamageSource)) {
+            if(source.getImmediateSource() instanceof EntityLivingBase) {
+                EntityLivingBase attacker = (EntityLivingBase) source.getImmediateSource();
+                float penetration = BetterSurvivalUtil.getPenetrationAmount(attacker);
+
+                if(penetration > 0.0F && victim instanceof IEntityLivingBase_HurtResistantMixin) {
+                    if(source instanceof IDamageSource_PenetrationPairMixin) {
+                        IEntityLivingBase_HurtResistantMixin iFrames = (IEntityLivingBase_HurtResistantMixin) victim;
+                        IDamageSource_PenetrationPairMixin pairedSource = (IDamageSource_PenetrationPairMixin) source;
+                        // Ignores Armor, is Magic, and Indirect like Vanilla
+                        DamageSource penetrationSource = DamageSources.causePenetrationDamage(source.getDamageType(), attacker, attacker, penetration);
+
+                        // Pair for After Armor Comparison
+                        pairedSource.spartanCombat$setPenetrationDamageSource((PenetrationDamageSource) penetrationSource);
+                        int hurtResistantBefore = victim.hurtResistantTime;
+                        float lastDamageBefore = iFrames.spartanCombat$getLastDamage();
+                        victim.hurtResistantTime = 0;
+                        // Preemptive attack that will be canceled but saves final damage
+                        victim.attackEntityFrom(penetrationSource, event.getAmount());
+
+                        victim.hurtResistantTime = hurtResistantBefore;
+                        iFrames.spartanCombat$setLastDamage(lastDamageBefore);
+                    }
+                }
+            }
+        }
     }
 
     @SubscribeEvent
@@ -106,6 +148,32 @@ public class BetterSurvivalHandler {
                         BetterSurvivalUtil.applyDisarmBleed(victim);
                     }
                 }
+            }
+        }
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onLivingDamage(LivingDamageEvent event) {
+        if(event.getAmount() <= 0.0F) return;
+        EntityLivingBase victim = event.getEntityLiving();
+        if(victim.world.isRemote) return;
+        DamageSource source = event.getSource();
+
+        // Penetration
+        if(source instanceof PenetrationDamageSource) {
+            PenetrationDamageSource penetration = (PenetrationDamageSource) source;
+            penetration.setFinalDamage(event.getAmount());
+            // Send damage total to pair member, nullify this preemptive attack
+            event.setAmount(0F);
+            event.setCanceled(true);
+        }
+        // Total paired member's portions
+        else if(source instanceof IDamageSource_PenetrationPairMixin) {
+            if(((IDamageSource_PenetrationPairMixin) source).spartanCombat$getPenetrationDamageSource() != null) {
+                PenetrationDamageSource penetration = ((IDamageSource_PenetrationPairMixin) source).spartanCombat$getPenetrationDamageSource();
+
+                event.setAmount(event.getAmount() * (1.0F - penetration.getPiercingRatio()));
+                event.setAmount(event.getAmount() + (penetration.getPiercingRatio() * penetration.getFinalDamage()));
             }
         }
     }

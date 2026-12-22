@@ -80,7 +80,10 @@ public class RLCombatBetterSurvivalHandler {
 
             battleAxeCleaveSource = event.getSweepingDamageSource();
             event.setDoSweep(true);
-            if(event.getSweepModifier() < 1.0F) event.setSweepModifier(1.0F);
+            if(event.getSweepModifier() < 1.0F) {
+                // 1.0 Point of Damage
+                event.setSweepModifier((event.getBaseDamage() - 1.0F) / event.getBaseDamage());
+            }
 
             Vec3d config = ConfigHandler.compat.betterSurvival.battleAxeCleave;
             event.setSweepingAABB(event.getSweepingAABB().grow(config.y, config.z, config.y));
@@ -90,6 +93,7 @@ public class RLCombatBetterSurvivalHandler {
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onLivingHurtHighest(LivingHurtEvent event) {
         EntityLivingBase victim = event.getEntityLiving();
+        if(event.getAmount() <= 0.0F) return;
         if(victim.world.isRemote) return;
         if(battleAxeCleaveSource == null) return;
 
@@ -97,8 +101,9 @@ public class RLCombatBetterSurvivalHandler {
             EntityPlayer attacker = (EntityPlayer) event.getSource().getImmediateSource();
             ItemStack weapon = attacker.getHeldItemMainhand();
             if(weapon.getItem() instanceof ItemCustomWeapon) {
-                if(BetterSurvival.isIafLoaded) {
-                    event.setAmount(event.getAmount() + InFCompat.getMaterialModifier(weapon, victim, attacker));
+                if(ConfigHandler.compat.betterSurvival.battleAxeCleaveIaFEffects && BetterSurvival.isIafLoaded) {
+                    // Apply effects, damage already added
+                    InFCompat.getMaterialModifier(weapon, victim, attacker);
                 }
             }
             if(BetterSurvivalUtil.applyDisarmEquipment(attacker, victim, true) == null)

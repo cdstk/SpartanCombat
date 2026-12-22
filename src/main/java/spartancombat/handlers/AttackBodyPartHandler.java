@@ -13,6 +13,7 @@ import net.minecraftforge.event.entity.player.AttackEntityEvent;
 import net.minecraftforge.event.entity.player.CriticalHitEvent;
 import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import spartancombat.config.ConfigHandler;
 import spartancombat.util.EntityPartAttackedHelper;
 
 import javax.annotation.Nullable;
@@ -134,6 +135,13 @@ public abstract class AttackBodyPartHandler {
         EntityLivingBase victim = event.getEntityLiving();
         if(victim.world.isRemote) return;
 
+        if(ConfigHandler.bodyPart.playersOnly) {
+            boolean playerInvolved = victim instanceof EntityPlayer
+                    || damageSource.getImmediateSource() instanceof EntityPlayer
+                    || damageSource.getTrueSource() instanceof EntityPlayer;
+            if(!playerInvolved) return;
+        }
+
         if(!lastHitStage.containsKey(damageSource)) {
             lastHitStage.put(damageSource, new HitStage(EntityPartAttackedHelper.getSlotTypeForAnyHit(damageSource, victim)));
         }
@@ -146,15 +154,17 @@ public abstract class AttackBodyPartHandler {
     /** Update General Result, clear if canceled **/
     @SubscribeEvent(priority = EventPriority.LOWEST, receiveCanceled = true)
     public static void onLivingHurtLowest(LivingHurtEvent event) {
+        DamageSource damageSource = event.getSource();
         if(event.isCanceled() || event.getAmount() <= 0.0F) {
-            lastHitStage.remove(event.getSource());
+            lastHitStage.remove(damageSource);
             return;
         }
 
         EntityLivingBase victim = event.getEntityLiving();
         if(victim.world.isRemote) return;
+        if(!lastHitStage.containsKey(damageSource)) return;
 
-        HitStage hitStage = lastHitStage.get(event.getSource());
+        HitStage hitStage = lastHitStage.get(damageSource);
         if(hitStage.getStage() != Stage.LivingHurtEvent) return;
 
         hitStage.nextStage();

@@ -2,6 +2,8 @@ package spartancombat.mixin.bettersurvival.weapontraits;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
+import com.mujmajnkraft.bettersurvival.BetterSurvival;
+import com.mujmajnkraft.bettersurvival.integration.InFCompat;
 import com.mujmajnkraft.bettersurvival.items.ItemHammer;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.SharedMonsterAttributes;
@@ -62,15 +64,18 @@ public abstract class ItemHammer_ConfigMixin {
             at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/EntityLivingBase;attackEntityFrom(Lnet/minecraft/util/DamageSource;F)Z"),
             index = 1
     )
-    private float spartanCombat_betterSurvivalItemHammer_onItemUseSlamDamage(float amount, @Local(argsOnly = true) EntityPlayer playerIn, @Local(argsOnly = true) BlockPos pos, @Local(name = "d") float range, @Local EntityLivingBase target){
+    private float spartanCombat_betterSurvivalItemHammer_onItemUseSlamDamage(float amount, @Local(argsOnly = true) EntityPlayer playerIn, @Local(argsOnly = true) BlockPos pos, @Local(argsOnly = true) EnumHand hand, @Local(name = "d") float range, @Local EntityLivingBase target){
         Vec3d config = ConfigHandler.compat.betterSurvival.hammerGroundSlam;
         if(config.x != -1.0D) {
             IAttributeInstance attribute = playerIn.getEntityAttribute(SharedMonsterAttributes.ATTACK_DAMAGE);
             if(attribute != null) {
-                double slamDamage = (attribute.getAttributeValue() * (1.0D - config.x)) + config.y;
+                double slamDamage = (attribute.getAttributeValue() * (1.0D + config.x)) + config.y;
                 double distFactor = target.getDistanceSq(pos) / (range * range);
                 slamDamage *= Math.max(0.0D, 1.0D - (distFactor * config.z));
                 amount = (float) slamDamage;
+            }
+            if(ConfigHandler.compat.betterSurvival.hammerGroundSlamIaFEffects && BetterSurvival.isIafLoaded) {
+                amount += InFCompat.getMaterialModifier(playerIn.getHeldItem(hand), target, playerIn);
             }
         }
         return amount;

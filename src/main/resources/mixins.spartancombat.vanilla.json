@@ -6,6 +6,8 @@
   "target": "@env(DEFAULT)",
   "minVersion": "0.8",
   "mixins": [
+    "vanilla.DamageSource_PenetrationMixin",
+    "vanilla.EntityLivingBase_HurtResistantMixin",
     "vanilla.IEntityLiving_Mixin",
     "vanilla.IEntityLivingBase_Mixin"
   ],

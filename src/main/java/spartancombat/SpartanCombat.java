@@ -14,6 +14,7 @@ import spartancombat.compat.bettersurvival.RLCombatBetterSurvivalHandler;
 import spartancombat.compat.rlcombat.RLCombatHandler;
 import spartancombat.compat.spartanweaponry.RLCombatSpartanHandler;
 import spartancombat.compat.spartanweaponry.SpartanWeaponryHandler;
+import spartancombat.config.ConfigHandler;
 import spartancombat.handlers.AttackBodyPartHandler;
 import spartancombat.handlers.CommonHandler;
 import spartancombat.proxy.CommonProxy;
@@ -38,8 +39,9 @@ public class SpartanCombat {
 	
 	@Mod.EventHandler
     public void preInit(FMLPreInitializationEvent event) {
-        MinecraftForge.EVENT_BUS.register(AttackBodyPartHandler.class);
         MinecraftForge.EVENT_BUS.register(CommonHandler.class);
+        if(ConfigHandler.bodyPart.enableHandling)
+            MinecraftForge.EVENT_BUS.register(AttackBodyPartHandler.class);
 
         registerIfModsPresent(BetterSurvivalHandler.class, ModLoadedUtil.betterSurvival);
         registerIfModsPresent(RLCombatBetterSurvivalHandler.class, ModLoadedUtil.betterSurvival, ModLoadedUtil.rlCombat);

@@ -82,6 +82,31 @@ public class CompatibilityConfig {
     public boolean betterSurvivalMixinTraits = true;
 
     @Config.Comment({
+            "Enables usage of the [" + BetterSurvivalConfig.BS_PENETRATION_NAME + "] config",
+            "An alternative to existing patches with an emphasis on retaining original quirks.",
+            "Primary Comparison: RLMixins' \"Penetration Damage Fix\" integration with SpartanWeaponry and RLCombat",
+            "Fixes:",
+            "    Damage total being split early, resulting in different modifier order causing reduced overall damage in some cases",
+            "    Piercing damage type not being considered player, inconsistently applying bonuses compared to without",
+            "    Sweeping attacks being canceled if the piercing damage was fatal/killed the target",
+            "Compared to RLMixins:",
+            "    Only requires Better Survival, Spartan Weaponry and RLCombat are optional and compatible",
+            "    Retains trait of damaging with an instant preemptive indirect piercing attack",
+            "    Retains trait of piercing attack is considered magic",
+            "    Retains trait of piercing attack from any close range/direct attacks involving the player",
+            "    Damage is Configurable"
+    })
+    @Config.Name("Mixin: Better Survival Penetration Fix (Better Survival)")
+    @MixinConfig.MixinToggle(lateMixin = "mixins.spartancombat.bettersurvival.penetration.json", defaultValue = true)
+    @MixinConfig.CompatHandling(
+            modid = ModLoadedUtil.BETTER_SURVIVAL_MODID,
+            desired = true,
+            reason = "Mod needed for this Mixin to properly work",
+            warnIngame = false
+    )
+    public boolean betterSurvivalMixinPenetration = true;
+
+    @Config.Comment({
             "Enables usage of the [" + BetterSurvivalConfig.BS_TRAIT_SPARTAN_NAME + "] config",
             "Spartan Weaponry Properties can be configured to use Better Survival Weapon Enchantments and Traits"
     })

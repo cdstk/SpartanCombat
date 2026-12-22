@@ -123,6 +123,9 @@ public class BetterSurvivalConfig {
     @Config.Name("Battle Axe Cleave Cost")
     public Vec3d battleAxeCleaveCost = new Vec3d(10, 200.0D, 1.0D);
 
+    @Config.Name("Battle Axe Cleave Ice and Fire Effects")
+    public boolean battleAxeCleaveIaFEffects = true;
+
     @Config.Comment("Potion Effect applied")
     @Config.Name("Battle Axe Cleave Potion Effect")
     public PotionEffectEntry battleAxeBleed = new PotionEffectEntry(new ResourceLocation("poison"), 0, 20 * 4);
@@ -167,6 +170,10 @@ public class BetterSurvivalConfig {
     @Config.Name("Hammer Ground Slam Cost")
     public Vec3d hammerGroundSlamCost = new Vec3d(10, 200.0D, 0.0D);
 
+    @Config.Comment("Ground Slam will trigger Ice and Fire mod bonuses")
+    @Config.Name("Hammer Ground Slam Ice and Fire Effects")
+    public boolean hammerGroundSlamIaFEffects = true;
+
     @Config.Comment("Potion Effect applied by the Ground Slam")
     @Config.Name("Hammer Ground Slam Potion Effect")
     public PotionEffectEntry hammerStun = new PotionEffectEntry(new ResourceLocation("mujmajnkraftsbettersurvival:stun"), 0, 10 * 5);
@@ -175,6 +182,17 @@ public class BetterSurvivalConfig {
     @Config.Name("Education Offhand")
     @Config.RequiresMcRestart
     public boolean educationOffhand = true;
+
+    @Config.Comment({
+            "Penetration's Piercing Damage Portion (Percent)",
+            "Damage Portion = (flat_bonus + ((Penetration Level + level_modifier) * per_level)",
+            "    1st - Flat bonus ignoring Level",
+            "    2nd - Enchantment Level Modifier",
+            "    3rd - Per Level Amount",
+    })
+    public static final String BS_PENETRATION_NAME = "Penetration Damage";
+    @Config.Name(BS_PENETRATION_NAME)
+    public Vec3d penetrationDamage = new Vec3d(0.0D, 2.0D, 0.1D);
 
     @Config.Comment({
             "Spartan Weaponry Properties can be configured to use Better Survival Weapon Enchantments and Traits",
@@ -191,8 +209,4 @@ public class BetterSurvivalConfig {
             .add(new BSSpartanEnchantEntry("versatile").setEnchantment("BATTLEAXE"))
             .build())
             : Sets.newLinkedHashSet();
-
-    // TODO Incomplete
-    @Config.Name("Penetration Damage")
-    public Vec3d penetrationDamage = new Vec3d(2.0D, 1.0D, 10.0D);
 }

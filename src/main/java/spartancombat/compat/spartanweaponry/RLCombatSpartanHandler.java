@@ -29,7 +29,12 @@ public class RLCombatSpartanHandler {
                         level += sweepingEdge;
                         if(level >= 3) if(!event.getDoSweep()) event.setDoSweep(true);
                         if(level >= 2) if(!event.getDoSweep() && player.onGround && tgtDistDelta < player.getAIMoveSpeed()) event.setDoSweep(true);
-                        if(level >= 1) if(event.getSweepModifier() < 1.0F) event.setSweepModifier(1.0F);
+                        if(level >= 1) {
+                            if(event.getSweepModifier() < 1.0F) {
+                                // 1.0 Point of Damage
+                                event.setSweepModifier((event.getBaseDamage() - 1.0F) / event.getBaseDamage());
+                            }
+                        }
 
                         level = level - 3;
                         if(level > 0) event.setSweepingAABB(event.getSweepingAABB().grow(level * ConfigHandler.compat.spartanWeaponry.enhanceSweepingAoE));

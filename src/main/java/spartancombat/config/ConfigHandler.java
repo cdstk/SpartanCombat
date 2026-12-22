@@ -8,6 +8,7 @@ import net.minecraftforge.fml.client.event.ConfigChangedEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import spartancombat.Tags;
+import spartancombat.config.folders.BodyPartAttackConfig;
 import spartancombat.config.folders.CompatibilityConfig;
 
 @BetterConfig(modid = Tags.MODID, version = Tags.CFG_VERSION)
@@ -21,6 +22,9 @@ public class ConfigHandler {
 	
 	@Config.Name(CompatibilityConfig.NAME)
 	public static final CompatibilityConfig compat = new CompatibilityConfig();
+
+	@Config.Name("Body Part Attacked")
+	public static final BodyPartAttackConfig bodyPart = new BodyPartAttackConfig();
 
 	@Config.Name("Debug")
 	public static final DebugConfig debug = new DebugConfig();

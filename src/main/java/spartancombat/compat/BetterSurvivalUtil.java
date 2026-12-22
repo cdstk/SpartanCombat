@@ -78,7 +78,7 @@ public class BetterSurvivalUtil {
         int enchLevel = EnchantmentHelper.getMaxEnchantmentLevel(ModEnchantments.penetration, attacker);
         if(enchLevel > 0) {
             Vec3d config = ConfigHandler.compat.betterSurvival.penetrationDamage;
-            return (float) Math.min(((enchLevel + config.x) * (config.y / config.z)), 1.0D);
+            return (float) Math.min(config.x + ((enchLevel + config.y) * config.z), 1.0D);
         }
         return 0.0F;
     }
@@ -136,8 +136,8 @@ public class BetterSurvivalUtil {
                 for(EntityLivingBase living : attacker.world.getEntitiesWithinAABB(EntityLivingBase.class, sweepingAABB)) {
                     if(living != attacker && !attacker.isOnSameTeam(living)) {
                         if(itemStack.getItem() instanceof ItemCustomWeapon) {
-                            if(BetterSurvival.isIafLoaded) {
-                                sweepingDamage += InFCompat.getMaterialModifier(itemStack, living, attacker);
+                            if(ConfigHandler.compat.betterSurvival.battleAxeCleaveIaFEffects && BetterSurvival.isIafLoaded) {
+                                sweepingDamage += InFCompat.getMaterialModifier(itemStack, target, attacker);
                             }
                         }
                         living.knockBack(attacker, 0.4F, MathHelper.sin((float) (attacker.rotationYaw * Math.PI / 180D)), -MathHelper.cos((float) (attacker.rotationYaw * Math.PI / 180D)));
