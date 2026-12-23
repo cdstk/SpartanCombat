@@ -18,15 +18,15 @@ public class SpartanCombatAPI {
 
     /** Max Op2 Attack Damage Attribute Modifier from Two-Handed Charge **/
     public static float getTwoHandedChargeMaxDamage(float magnitude) {
-        return magnitude * ConfigHandler.compat.spartanWeaponry.twoHandedMagnitudeMod;
+        return (magnitude * ConfigHandler.compat.spartanWeaponry.twoHandedMagnitudeMult) + ConfigHandler.compat.spartanWeaponry.twoHandedMagnitudeFlat;
     }
 
     /** Two-Handed Attack Charge Period, scales linearly with normal attack cooldown **/
     public static float getTwoHandedChargePeriod(EntityPlayer player, float magnitude) {
-        return player.getCooldownPeriod() / (magnitude * ConfigHandler.compat.spartanWeaponry.twoHandedMagnitudeMod);
+        return player.getCooldownPeriod() * getTwoHandedChargeMaxDamage(magnitude);
     }
 
-    /** Two-Handed Attack Charged Strength **/
+    /** Two-Handed Attack Charged Strength, ensure that the standard 0.5 adjustment ticks are added to the charge ticks when calculating damage **/
     public static float getTwoHandedChargeStrength(EntityPlayer player, float magnitude, float chargeTicks) {
         return MathHelper.clamp(chargeTicks / getTwoHandedChargePeriod(player, magnitude), 0.0F, 1.0F);
     }

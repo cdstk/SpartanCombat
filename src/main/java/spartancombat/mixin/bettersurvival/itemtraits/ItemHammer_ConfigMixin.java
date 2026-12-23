@@ -36,11 +36,15 @@ public abstract class ItemHammer_ConfigMixin {
             cancellable = true
     )
     private void spartanCombat_betterSurvivalItemHammer_onItemUseServerOnly(EntityPlayer playerIn, World worldIn, BlockPos pos, EnumHand hand, EnumFacing facing, float hitX, float hitY, float hitZ, CallbackInfoReturnable<EnumActionResult> cir){
-        if(worldIn.isRemote) cir.setReturnValue(hand == EnumHand.OFF_HAND ? EnumActionResult.FAIL : EnumActionResult.SUCCESS);
-        Vec3d config = ConfigHandler.compat.betterSurvival.hammerGroundSlamCost;
-        if(config.z != 0.0D)
-            if(playerIn.getCooledAttackStrength(0.5F) < config.z)
+        if(worldIn.isRemote) {
+            if(hand == EnumHand.OFF_HAND) cir.setReturnValue(EnumActionResult.FAIL);
+
+            Vec3d config = ConfigHandler.compat.betterSurvival.hammerGroundSlamCost;
+            if(config.z != 0.0D && playerIn.getCooledAttackStrength(0.0F) <= config.z)
                 cir.setReturnValue(EnumActionResult.FAIL);
+
+            cir.setReturnValue(EnumActionResult.SUCCESS);
+        }
     }
 
     @ModifyConstant(

@@ -121,7 +121,7 @@ public class BetterSurvivalConfig {
             "    3rd - Attack Cooldown Strength"
     })
     @Config.Name("Battle Axe Cleave Cost")
-    public Vec3d battleAxeCleaveCost = new Vec3d(10, 200.0D, 1.0D);
+    public Vec3d battleAxeCleaveCost = new Vec3d(10, 200.0D, 0.9D);
 
     @Config.Name("Battle Axe Cleave Ice and Fire Effects")
     public boolean battleAxeCleaveIaFEffects = true;

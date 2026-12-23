@@ -45,13 +45,16 @@ public abstract class ItemSwordBase_CompatMixin extends ItemSword {
         if(ConfigHandler.compat.spartanWeaponry.twoHandedCharge) {
             if(this.getFirstWeaponPropertyWithType(WeaponProperties.PROPERTY_TYPE_TWO_HANDED) != null) {
                 ItemStack stack = playerIn.getHeldItem(hand);
-                if(playerIn.getHeldItemOffhand().isEmpty() && 1.0F == playerIn.getCooledAttackStrength(0)) {
-                    playerIn.setActiveHand(hand);
-                    return new ActionResult<>(EnumActionResult.SUCCESS, stack);
+                if(playerIn.getHeldItemOffhand().isEmpty()) {
+                    boolean isStrong;
+                    if(worldIn.isRemote) isStrong = playerIn.getCooledAttackStrength(0.0F) == 1.0;
+                    else isStrong = playerIn.getCooledAttackStrength(0.5F) == 1.0;
+                    if(isStrong) {
+                        playerIn.setActiveHand(hand);
+                        return new ActionResult<>(EnumActionResult.SUCCESS, stack);
+                    }
                 }
-                else {
-                    return new ActionResult<>(EnumActionResult.FAIL, stack);
-                }
+                return new ActionResult<>(EnumActionResult.FAIL, stack);
             }
         }
         return original;
@@ -72,9 +75,11 @@ public abstract class ItemSwordBase_CompatMixin extends ItemSword {
                         if(atkDmg != null && atkDmg.getModifier(SpartanCombatAPI.getSWTwoHandedChargeUUID()) == null) {
                             float magnitude = property.getMagnitude();
                             float chargeTicks = this.getMaxItemUseDuration(stack) - timeLeft;
-                            float chargeStrength = SpartanCombatAPI.getTwoHandedChargeMaxDamage(magnitude)
-                                    * SpartanCombatAPI.getTwoHandedChargeStrength(attacker, magnitude, chargeTicks);
+                            float chargeStrength = SpartanCombatAPI.getTwoHandedChargeStrength(attacker, magnitude, chargeTicks + 0.5F);
 
+//                            chargeStrength = (0.2F + chargeStrength * chargeStrength * 0.8F); // Vanilla atk dmg
+//                            chargeStrength = Math.max(0F, -0.05F + chargeStrength * chargeStrength * 1.05F);
+                            chargeStrength *= SpartanCombatAPI.getTwoHandedChargeMaxDamage(magnitude);
                             if(chargeStrength > 0) {
                                 atkDmg.applyModifier(new AttributeModifier(
                                         SpartanCombatAPI.getSWTwoHandedChargeUUID(),

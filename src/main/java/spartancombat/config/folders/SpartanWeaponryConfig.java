@@ -60,9 +60,19 @@ public class SpartanWeaponryConfig {
     @Config.Name("Two Handed Chargeable Attack")
     public boolean twoHandedCharge = true;
 
-    @Config.Comment("Two-Handed Penalty/Magnitude Modifier used to determine max charge duration and damage potential")
-    @Config.Name("Two Handed Chargeable Magnitude Modifier")
-    public float twoHandedMagnitudeMod = 2.0F;
+    @Config.Comment({
+            "Two-Handed Penalty/Magnitude Modifier used to determine max charge duration and damage potential",
+            "Max Damage/Charge Time = flat_modifier + Two-Hand Penalty * mult_modifier"
+    })
+    @Config.Name("Two Handed Chargeable Magnitude Flat Modifier")
+    public float twoHandedMagnitudeFlat = 0.0F;
+
+    @Config.Comment({
+            "Two-Handed Penalty/Magnitude Modifier used to determine max charge duration and damage potential",
+            "Max Damage/Charge Time = flat_modifier + Two-Hand Penalty * mult_modifier"
+    })
+    @Config.Name("Two Handed Chargeable Magnitude Multiplier Modifier")
+    public float twoHandedMagnitudeMult = 2.0F;
 
     @Config.Comment("Right Click Action, BOW is also used by throwing weapons")
     @Config.Name("Two Handed Chargeable Action")

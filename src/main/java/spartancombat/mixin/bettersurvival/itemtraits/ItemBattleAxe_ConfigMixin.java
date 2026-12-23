@@ -23,7 +23,7 @@ public abstract class ItemBattleAxe_ConfigMixin extends ItemCustomWeapon {
     public boolean itemInteractionForEntity(ItemStack itemstack, EntityPlayer player, EntityLivingBase entity, EnumHand hand) {
         if(hand == EnumHand.MAIN_HAND && ConfigHandler.compat.betterSurvival.battleAxeCleave.x != -1.0D) {
             if(!player.getCooldownTracker().hasCooldown(itemstack.getItem())) {
-                if(player.getCooledAttackStrength(0.5F) >= ConfigHandler.compat.betterSurvival.battleAxeCleaveCost.z) {
+                if(!player.world.isRemote || player.getCooledAttackStrength(0.0F) >= ConfigHandler.compat.betterSurvival.battleAxeCleaveCost.z) {
                     BetterSurvivalUtil.onCleaveTarget(itemstack, player, entity, hand);
                     return true;
                 }
