@@ -51,8 +51,6 @@ public class BetterSurvivalUtil {
 
     public static final String WEAPON_TYPE_CONFIG_KEY = "Weapon Trait Type";
 
-    public enum WeaponTypeWrapper { NULL }
-
     /** Spartan Backstab is independent **/
     public static float getBackstabMultiplier(EntityLivingBase user, Entity target, ItemStack itemStack) {
         double bonus = 1.0D;

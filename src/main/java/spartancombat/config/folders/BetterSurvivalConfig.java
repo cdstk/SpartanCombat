@@ -7,7 +7,6 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.Vec3d;
 import net.minecraftforge.common.config.Config;
-import spartancombat.compat.ModLoadedUtil;
 import spartancombat.config.data.PotionEffectEntry;
 import spartancombat.config.data.SoundEffectEntry;
 import spartancombat.config.data.bettersurvival.BSSpartanEnchantEntry;
@@ -202,11 +201,9 @@ public class BetterSurvivalConfig {
     })
     public static final String BS_TRAIT_SPARTAN_NAME = "Weapon Trait For Spartan Property";
     @Config.Name(BS_TRAIT_SPARTAN_NAME)
-    public Set<BSSpartanEnchantEntry> enchantmentSpartanProps = ModLoadedUtil.betterSurvival.isLoaded()
-            ? Sets.newLinkedHashSet(ImmutableSet.<BSSpartanEnchantEntry>builder()
+    public Set<BSSpartanEnchantEntry> enchantmentSpartanProps = Sets.newLinkedHashSet(ImmutableSet.<BSSpartanEnchantEntry>builder()
             .add(new BSSpartanEnchantEntry("extra_damage_backstab").setEnchantment("DAGGER"))
             .add(new BSSpartanEnchantEntry("knockback").setEnchantment("HAMMER"))
             .add(new BSSpartanEnchantEntry("versatile").setEnchantment("BATTLEAXE"))
-            .build())
-            : Sets.newLinkedHashSet();
+            .build());
 }

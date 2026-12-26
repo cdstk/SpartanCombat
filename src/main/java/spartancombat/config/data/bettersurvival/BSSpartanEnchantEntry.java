@@ -14,9 +14,18 @@ import java.util.List;
 
 public class BSSpartanEnchantEntry {
 
+    // Used to dynamically init but was a mess to check early loading
+    public enum WeaponTypeWrapper {
+        NULL,
+        DAGGER,
+        NUNCHAKU,
+        BATTLEAXE,
+        HAMMER
+    }
+
     @Config.Name(BetterSurvivalUtil.WEAPON_TYPE_CONFIG_KEY)
     @Order(0)
-    public BetterSurvivalUtil.WeaponTypeWrapper enchantment = BetterSurvivalUtil.WeaponTypeWrapper.NULL;
+    public WeaponTypeWrapper enchantment = WeaponTypeWrapper.NULL;
 
     @Config.Name("Spartan Weapon Properties")
     @Order(1)
@@ -30,7 +39,7 @@ public class BSSpartanEnchantEntry {
 
     public BSSpartanEnchantEntry setEnchantment(String ench) {
         try {
-            this.enchantment = BetterSurvivalUtil.WeaponTypeWrapper.valueOf(ench);
+            this.enchantment = WeaponTypeWrapper.valueOf(ench);
         } catch (IllegalArgumentException ignored) {}
         return this;
     }
