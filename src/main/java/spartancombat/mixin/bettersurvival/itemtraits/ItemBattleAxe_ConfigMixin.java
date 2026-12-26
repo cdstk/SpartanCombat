@@ -1,4 +1,4 @@
-package spartancombat.mixin.bettersurvival.weapontraits;
+package spartancombat.mixin.bettersurvival.itemtraits;
 
 import com.mujmajnkraft.bettersurvival.items.ItemBattleAxe;
 import com.mujmajnkraft.bettersurvival.items.ItemCustomWeapon;

@@ -1,4 +1,4 @@
-package spartancombat.mixin.bettersurvival.weapontraits;
+package spartancombat.mixin.bettersurvival.itemtraits;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.mujmajnkraft.bettersurvival.items.ItemDagger;

@@ -127,7 +127,9 @@ public class BetterSurvivalUtil {
         }
         else if(!world.isRemote) {
             if(atkDmg != null) {
-                float sweepingDamage = (float) (1.0D + ((1.0D + damageConfig.x) * atkDmg.getAttributeValue()));
+                float configMult = (float) (1.0D - damageConfig.x);
+                float sweepingDamage = (float) (1.0D + (configMult * atkDmg.getAttributeValue()));
+
                 AxisAlignedBB sweepingAABB = target.getEntityBoundingBox().grow(1.0D + damageConfig.y, 0.25D + damageConfig.z, 1.0D + damageConfig.y);
                 DamageSource sweepingDamageSource = DamageSource.causePlayerDamage(attacker);
 
@@ -135,7 +137,7 @@ public class BetterSurvivalUtil {
                     if(living != attacker && !attacker.isOnSameTeam(living)) {
                         if(itemStack.getItem() instanceof ItemCustomWeapon) {
                             if(ConfigHandler.compat.betterSurvival.battleAxeCleaveIaFEffects && BetterSurvival.isIafLoaded) {
-                                sweepingDamage += InFCompat.getMaterialModifier(itemStack, target, attacker);
+                                sweepingDamage += configMult * InFCompat.getMaterialModifier(itemStack, target, attacker);
                             }
                         }
                         living.knockBack(attacker, 0.4F, MathHelper.sin((float) (attacker.rotationYaw * Math.PI / 180D)), -MathHelper.cos((float) (attacker.rotationYaw * Math.PI / 180D)));
@@ -155,7 +157,7 @@ public class BetterSurvivalUtil {
         }
 
         if (!attacker.capabilities.isCreativeMode) {
-            attacker.getCooldownTracker().setCooldown(itemStack.getItem(), (int) costConfig.z);
+            attacker.getCooldownTracker().setCooldown(itemStack.getItem(), (int) costConfig.y);
         }
 
         SoundEffectEntry sfx = ConfigHandler.compat.betterSurvival.battleAxeCleaveSfx;

@@ -1,4 +1,4 @@
-package spartancombat.mixin.bettersurvival.weapontraits;
+package spartancombat.mixin.bettersurvival.itemtraits;
 
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.mujmajnkraft.bettersurvival.capabilities.nunchakucombo.INunchakuCombo;

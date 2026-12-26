@@ -151,14 +151,19 @@ public class BetterSurvivalConfig {
 
     @Config.Comment({
             "Hammer's Ground Slam Damage",
-            "Damage = (Player Attack Damage + flat_damage) * (1 - [(Distance Squared / Max Range Squared) * distance_factor])",
+            "Damage = (Player Attack Damage + flat_damage) * (1 - [(Distance / Max Range)])",
             "    1st - Op2 Attack Damage Modifier, set to -1.0 to ignore this config",
             "    2nd - flat_damage",
-            "    3rd - distance_factor",
-            "Vanilla Damage = ([Weapon Base Damage / 2] + 1.5) * (1 - [Distance Squared / 20])"
+            "    3rd - Effective Max AoE Range Multiplier",
+            "Vanilla Damage = ([Weapon Base Damage / 2] + 1.5) * (1 - [Distance Squared / 20])",
+            "Vanilla makes it unclear what it intended with the use of Distance Squared vs Square Root Max Range",
+            "    It always selected targets in a 9x9 box",
+            "    It checked a circle using [Distance Squared < 2 * Max Range]",
+            "    It scaled damage fall off with distance / 20",
+            "Max AoE Range Modifier = 0.5 is about Vanilla"
     })
     @Config.Name("Hammer Ground Slam Damage")
-    public Vec3d hammerGroundSlam = new Vec3d(-0.5D, 1.5, 1.0);
+    public Vec3d hammerGroundSlam = new Vec3d(-0.5D, 1.5D, 0.5D);
 
     @Config.Comment({
             "Cost to use the Hammer's Ground Slam",

@@ -15,6 +15,16 @@
     "bettersurvival.weapontraits.ItemNunchaku_TraitMixin",
     "bettersurvival.weapontraits.NunchakuCombo_TraitMixin",
     "bettersurvival.weapontraits.RLCombatCompatEventHandler_TraitMixin"
+    "bettersurvival.itemtraits.CommonEventHandler_TraitMixin",
+    "bettersurvival.itemtraits.EnchantmentCustomShield_TraitMixin",
+    "bettersurvival.itemtraits.EnchantmentEducation_TraitMixin",
+    "bettersurvival.itemtraits.EnchantmentReflection_ConfigMixin",
+    "bettersurvival.itemtraits.ItemBattleAxe_ConfigMixin",
+    "bettersurvival.itemtraits.ItemDagger_TraitMixin",
+    "bettersurvival.itemtraits.ItemHammer_ConfigMixin",
+    "bettersurvival.itemtraits.ItemNunchaku_TraitMixin",
+    "bettersurvival.itemtraits.NunchakuCombo_TraitMixin",
+    "bettersurvival.itemtraits.RLCombatCompatEventHandler_TraitMixin"
   ],
   "injectors": {
     "maxShiftBy": 10

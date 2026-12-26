@@ -1,4 +1,4 @@
-package spartancombat.mixin.bettersurvival.weapontraits;
+package spartancombat.mixin.bettersurvival.itemtraits;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -23,6 +23,7 @@ import org.spongepowered.asm.mixin.injection.Constant;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.ModifyConstant;
+import org.spongepowered.asm.mixin.injection.Slice;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import spartancombat.config.ConfigHandler;
 import spartancombat.config.data.PotionEffectEntry;
@@ -47,20 +48,40 @@ public abstract class ItemHammer_ConfigMixin {
         }
     }
 
+    @ModifyExpressionValue(
+            method = "onItemUse",
+            at = @At(value = "INVOKE", target = "Lcom/mujmajnkraft/bettersurvival/items/ItemCustomWeapon;getAttackDamage()F", remap = false)
+    )
+    private float spartanCombat_betterSurvivalItemHammer_onItemUseRangeRadius(float value){
+        return (float) (value * ConfigHandler.compat.betterSurvival.hammerGroundSlam.z);
+    }
+
     @ModifyConstant(
             method = "onItemUse",
             constant = @Constant(doubleValue = 9.0)
     )
     private double spartanCombat_betterSurvivalItemHammer_onItemUseRangeAABB(double constant, @Local(name = "d") float slamRange){
-        return ConfigHandler.compat.betterSurvival.hammerGroundSlamRangeFix ? slamRange : constant;
+        return slamRange;
     }
 
     @ModifyConstant(
             method = "onItemUse",
             constant = @Constant(floatValue = 2.0F, ordinal = 0)
     )
-    private float spartanCombat_betterSurvivalItemHammer_onItemUseRangeSqFix(float constant, @Local(name = "d") float slamRange){
-        return ConfigHandler.compat.betterSurvival.hammerGroundSlamRangeFix ? slamRange : constant;
+    private float spartanCombat_betterSurvivalItemHammer_onItemUseRangeDamageCircle(float constant, @Local(name = "d") float slamRange){
+        return slamRange;
+    }
+
+    @ModifyConstant(
+            method = "onItemUse",
+            constant = @Constant(floatValue = 2.0F),
+            slice = @Slice(
+                            from = @At(value = "CONSTANT", args = "floatValue=2.0", ordinal = 2),
+                            to = @At(value = "CONSTANT", args = "floatValue=2.0", ordinal = 3)
+                    )
+    )
+    private float spartanCombat_betterSurvivalItemHammer_onItemUseRangeBlockCircle(float constant, @Local(name = "d") float slamRange){
+        return slamRange;
     }
 
     @ModifyArg(
@@ -72,14 +93,15 @@ public abstract class ItemHammer_ConfigMixin {
         Vec3d config = ConfigHandler.compat.betterSurvival.hammerGroundSlam;
         if(config.x != -1.0D) {
             IAttributeInstance attribute = playerIn.getEntityAttribute(SharedMonsterAttributes.ATTACK_DAMAGE);
+            double distFactor = target.getDistanceSq(pos) / (range * range);
+            distFactor = 1.0D - distFactor;
             if(attribute != null) {
                 double slamDamage = (attribute.getAttributeValue() * (1.0D + config.x)) + config.y;
-                double distFactor = target.getDistanceSq(pos) / (range * range);
-                slamDamage *= Math.max(0.0D, 1.0D - (distFactor * config.z));
+                slamDamage *= distFactor;
                 amount = (float) slamDamage;
             }
             if(ConfigHandler.compat.betterSurvival.hammerGroundSlamIaFEffects && BetterSurvival.isIafLoaded) {
-                amount += InFCompat.getMaterialModifier(playerIn.getHeldItem(hand), target, playerIn);
+                amount += (float) (distFactor * InFCompat.getMaterialModifier(playerIn.getHeldItem(hand), target, playerIn));
             }
         }
         return amount;
