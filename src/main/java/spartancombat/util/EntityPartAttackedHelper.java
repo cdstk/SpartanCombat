@@ -57,10 +57,14 @@ public class EntityPartAttackedHelper {
     }
 
     public static double getBoundingBoxDistance(AxisAlignedBB a, AxisAlignedBB b) {
+        return Math.sqrt(getBoundingBoxDistanceSq(a, b));
+    }
+
+    public static double getBoundingBoxDistanceSq(AxisAlignedBB a, AxisAlignedBB b) {
         double dx = axisGap(a.minX, a.maxX, b.minX, b.maxX);
         double dy = axisGap(a.minY, a.maxY, b.minY, b.maxY);
         double dz = axisGap(a.minZ, a.maxZ, b.minZ, b.maxZ);
-        return Math.sqrt(dx * dx + dy * dy + dz * dz);
+        return dx * dx + dy * dy + dz * dz;
     }
 
     private static double axisGap(double minA, double maxA, double minB, double maxB) {

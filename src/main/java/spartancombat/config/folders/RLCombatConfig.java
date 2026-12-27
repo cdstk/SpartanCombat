@@ -16,6 +16,32 @@ public class RLCombatConfig {
     @Config.Name("Jump Crit Range Bounding Box Distance")
     public boolean jumpCritBBRange = true;
 
+    // TODO TEST TEST TEST
+    @Config.Comment({
+            "Changes how Sweep Targets calculates distance",
+            "    RLCombat use distance between centers, meaning large targets are unlikely to be valid",
+            "This will make distance be calculated between bounding boxes",
+            "    Enables Sweep Attacks against large targets and also when the player's size is increased"
+    })
+    @Config.Name("Sweep AoE Circular Bounding Box Distance")
+    public boolean sweepCircleBBRange = true;
+
+    // TODO TEST TEST TEST
+    @Config.Comment({
+            "Mods that change the AoE AABB radius will also increase the circular distance check.",
+            "Without this change, RLCombat does not shift the circular it draws around the player based on their Reach.",
+            "Meaning enlarged sweeping attacks AABB increase rapidly diminishes near the edge of Reach.",
+            "    Mods usually don't provide an AoE radius and Reach increase on the same weapon.",
+            "This change will take the largest box size changed and add it to the circular distance check.",
+            "    For example: A +1.0 x and z with +0.5 y box will use a +1 radius larger circle"
+    })
+    @Config.Name("Sweep AoE Circular Growth Range")
+    public boolean sweepGrowCircle = true;
+
+    @Config.Comment("Multiplier for how much Box Side Growth affects Circular Radius")
+    @Config.Name("Sweep AoE Circular Growth Factor")
+    public double sweepGrowCircleFactor = 1.0D;
+
     @Config.Comment({
             "Spartan Weapon Properties that by bypass \"Jump Crit Max Distance\"",
             "This allows the weapons to crit like in Vanilla, removing RLCombat's nerf for these weapons"

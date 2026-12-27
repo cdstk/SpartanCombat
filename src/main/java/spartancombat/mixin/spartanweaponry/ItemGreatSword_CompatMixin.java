@@ -24,7 +24,7 @@ public abstract class ItemGreatSword_CompatMixin extends ItemSwordBase {
             at = @At(value = "FIELD", target = "Lnet/minecraft/init/Enchantments;SWEEPING:Lnet/minecraft/enchantment/Enchantment;")
     )
     private Enchantment spartanCompat_spartanWeaponryItemGreatsword_canApplyAtEnchantingTableSweeping(Enchantment sweeping){
-        return ConfigHandler.compat.spartanWeaponry.enhanceSweepingProps.containsKey(WeaponProperties.PROPERTY_TYPE_TWO_HANDED)
+        return ConfigHandler.compat.spartanWeaponry.enhanceSweepingProps.containsKey(WeaponProperties.PROPERTY_TYPE_SWEEP_DAMAGE)
                 ? null
                 : sweeping;
     }
