@@ -63,13 +63,17 @@ public class CompatibilityConfig {
             "    Generic Weapon Trait toggles for Assassinate, Bash, Combo, and Disarm, any weapon can use them",
             "    Assassinate and Dagger Backstab configurable",
             "    Bash Stun and Ground Slam Stun separated and configurable",
+            "    Shield Enchantment/traits generic and configurable",
             "    Battle Axe giving a Right-Click like Hammer, performs Disarming Cleave AoE",
             "    Disarm overhauled to affect Armor, inflicts Damage Over Time is vulnerable",
+            "    Custom Shields partially effective while sneaking as can never trigger Vanilla Shield debuff block",
             "    Education passive in Offhand like So Many Enchantment's Adept Enchantment",
             "Fixes:",
             "    Hammer Ground Slam Damaging on Clientside",
             "    Hammer Ground Slam Respects Griefing Rules",
-            "    Hammer Ground Slam AoE Range checking square instead of square root distance"
+            "    Hammer Ground Slam AoE Range checking square instead of square root distance",
+            "    Custom Shields considered Vanilla Passive Shields",
+            "    Custom Shields block all projectiles instead of only arrows"
     })
     @Config.Name("Mixin: Better Survival Compatibility (Better Survival)")
     @MixinConfig.MixinToggle(lateMixin = "mixins.spartancombat.bettersurvival.json", defaultValue = true)

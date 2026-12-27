@@ -7,7 +7,7 @@
   "minVersion": "0.8",
   "mixins": [
     "vanilla.DamageSource_PenetrationMixin",
-    "vanilla.EntityLivingBase_HurtResistantMixin",
+    "vanilla.EntityLivingBase_CompatMixin",
     "vanilla.IEntityLiving_Mixin",
     "vanilla.IEntityLivingBase_Mixin"
   ],

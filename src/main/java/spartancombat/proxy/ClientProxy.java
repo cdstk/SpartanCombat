@@ -8,6 +8,7 @@ import net.minecraftforge.common.MinecraftForge;
 import spartancombat.client.BodyPartRenderer;
 import spartancombat.compat.ModLoadedUtil;
 import spartancombat.compat.RLCombatUtil;
+import spartancombat.compat.bettersurvival.client.BetterSurvivalClientHandler;
 import spartancombat.compat.spartanweaponry.client.SpartanWeaponryHandlerClient;
 
 public class ClientProxy extends CommonProxy {
@@ -16,6 +17,7 @@ public class ClientProxy extends CommonProxy {
     public void preInit() {
         MinecraftForge.EVENT_BUS.register(BodyPartRenderer.class);
 
+        if(ModLoadedUtil.betterSurvival.isLoaded()) MinecraftForge.EVENT_BUS.register(BetterSurvivalClientHandler.class);
         if(ModLoadedUtil.spartanWeaponry.isLoaded()) MinecraftForge.EVENT_BUS.register(SpartanWeaponryHandlerClient.class);
     }
 
@@ -26,6 +28,10 @@ public class ClientProxy extends CommonProxy {
             if (mc.objectMouseOver.typeOfHit == RayTraceResult.Type.ENTITY) {
                 mc.playerController.attackEntity(mc.player, mc.objectMouseOver.entityHit);
                 mc.player.swingArm(EnumHand.MAIN_HAND);
+
+                // I would use RLCombat packets, but it requires copying the compat for IaF, ReachFix, and RLCombat
+                // If I want it consistent with Better Survival, I don't need IaF yet so...
+                // TODO Ice and Fire
                 if (ModLoadedUtil.rlCombat.isLoaded()) {
                     RLCombatUtil.playMainhandAnimation(mc.player);
                 }

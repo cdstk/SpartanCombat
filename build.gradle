@@ -52,6 +52,16 @@ repositories {
     maven { url = 'https://www.cursemaven.com' }
 }
 
+def requiredImplementation = [
+        "io.github.meldexun:betterconfig:1.12.2-1.3.0",
+        "curse.maven:fermiumbooter-${fermiumbooter_version}",
+        "curse.maven:better-survival-mod-${bettersurvival_version}",
+        "curse.maven:reach-fix-${reachfix_version}",
+        "curse.maven:rlcombat-${rlcombat_version}",
+        "curse.maven:spartan-shields-${spartanshields_version}",
+        "curse.maven:spartan-weaponry-${spartanweaponry_version}"
+]
+
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
 
@@ -60,14 +70,11 @@ dependencies {
     compileOnly "io.github.llamalad7:mixinextras-common:${mixin_extras_version}"
     annotationProcessor "io.github.llamalad7:mixinextras-common:${mixin_extras_version}"
 
-    implementation fg.deobf('io.github.meldexun:betterconfig:1.12.2-1.3.0')
-    implementation fg.deobf("curse.maven:fermiumbooter-${fermiumbooter_version}")
+    requiredImplementation.each { dep ->
+        implementation fg.deobf(dep)
+    }
 
-    implementation fg.deobf("curse.maven:better-survival-mod-${bettersurvival_version}")
     compileOnly fg.deobf("curse.maven:eaglemixins-${eaglemixins_version}")
-    implementation fg.deobf("curse.maven:reach-fix-${reachfix_version}")
-    implementation fg.deobf("curse.maven:rlcombat-${rlcombat_version}")
-    implementation fg.deobf("curse.maven:spartan-weaponry-${spartanweaponry_version}")
 }
 
 mixin {
@@ -82,6 +89,99 @@ fancyGradle {
         mergetool
     }
 }
+
+// Start indev run helpers
+
+// CurseForge pack zip import for runServer testing: run manually with `gradlew curseForgeTestPack` after building a fresh jar
+def cursePackDir = layout.buildDirectory.dir('cursePack')
+def runPackServersDat = file('runPack/servers.dat')
+
+tasks.register('stageCurseTestPack') {
+    def stagingDir = cursePackDir
+    outputs.dir stagingDir
+    outputs.upToDateWhen { false }
+    doLast {
+        def mods = (requiredImplementation)
+                .findAll { it.startsWith('curse.maven:') }
+                .unique()
+                .collect { entry ->
+                    def matcher = (entry =~ /^curse\.maven:(.+)-(\d+):(\d+)$/)
+                    if (!matcher.find()) throw new GradleException("Cannot export CurseForge pack: invalid coordinate ${entry}")
+                    [slug: matcher.group(1), projectID: matcher.group(2) as long, fileID: matcher.group(3) as long]
+                }
+
+        def out = stagingDir.get().asFile
+        out.deleteDir()
+        out.mkdirs()
+
+        def files = mods.collect { [projectID: it.projectID, fileID: it.fileID, required: true] }
+        def manifest = [
+                'name'           : mod_name + " indev Client",
+                'version'        : mod_version,
+                'author'         : new groovy.json.JsonSlurper().parseText(mod_author).join(', '),
+                'overrides'      : 'overrides',
+                'manifestType'   : 'minecraftModpack',
+                'manifestVersion': 1,
+                'minecraft'      : [
+                        'version'   : minecraft_version,
+                        'modLoaders': [[id: "forge-${forge_version}", primary: true]]
+                ],
+                'files'          : files
+        ]
+        new File(out, 'manifest.json').text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(manifest)) + '\n'
+
+        def modlist = new StringBuilder('<ul>\n')
+        mods.each { modlist << "  <li>${it.slug} (${it.projectID}:${it.fileID})</li>\n" }
+        modlist << '</ul>\n'
+        new File(out, 'modlist.html').text = modlist.toString()
+
+        // Pre-seed the multiplayer server list (copy the canonical libs/servers.dat verbatim, if present)
+        def serversDatSrc = file('libs/servers.dat')
+        if (serversDatSrc.isFile()) {
+            def serversDat = serversDatSrc.bytes
+            def overridesDir = new File(out, 'overrides')
+            overridesDir.mkdirs()
+            new File(overridesDir, 'servers.dat').bytes = serversDat
+            runPackServersDat.bytes = serversDat
+        }
+
+        def packModsDir = new File(new File(out, 'overrides'), 'mods')
+        packModsDir.mkdirs()
+        def libsDir = layout.buildDirectory.dir('libs').get().asFile
+        def builtJar = libsDir.listFiles()
+                .findAll { it.name.startsWith("${mod_name}-${mod_version}") && it.name.endsWith('.jar') }
+                .max { it.lastModified() }
+        if (builtJar == null) throw new GradleException("Cannot export CurseForge pack: no built jar in ${libsDir}")
+        def builtZip = new java.util.zip.ZipFile(builtJar)
+        try {
+            if (builtZip.getEntry("mixins.${mod_id}.refmap.json") == null)
+                throw new GradleException("Cannot export CurseForge pack: ${builtJar.name} is missing mixins.${mod_id}.refmap.json - run `gradlew.bat clean build` first")
+        } finally {
+            builtZip.close()
+        }
+        new File(packModsDir, builtJar.name).bytes = builtJar.bytes
+
+        // Jars from libs/ that CurseForge cannot download
+        (requiredImplementation)
+                .findAll { it.startsWith('libs:') }
+                .each { entry ->
+                    def (group, name, version) = entry.tokenize(':')
+                    def jar = file("libs/${name}-${version}.jar")
+                    if (!jar.isFile()) throw new GradleException("Cannot export CurseForge pack: missing ${jar}")
+                    new File(packModsDir, jar.name).bytes = jar.bytes
+                }
+    }
+}
+
+def curseForgeTestPack = tasks.register('curseForgeTestPack', Zip) {
+    dependsOn 'stageCurseTestPack'
+    archiveFileName = "${mod_name}-${mod_version}-indev-client-pack.zip"
+    destinationDirectory = layout.buildDirectory.dir('distributions')
+    from cursePackDir
+    preserveFileTimestamps = false
+}
+
+// End indev run helpers
 
 processResources {
     var replaceProperties = [

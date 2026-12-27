@@ -5,10 +5,14 @@ import com.mujmajnkraft.bettersurvival.capabilities.nunchakucombo.NunchakuComboP
 import com.mujmajnkraft.bettersurvival.items.ItemNunchaku;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemShield;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.DamageSource;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
+import net.minecraftforge.event.entity.living.LivingEntityUseItemEvent;
+import net.minecraftforge.event.entity.living.LivingEquipmentChangeEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.living.PotionEvent;
@@ -44,16 +48,65 @@ public class BetterSurvivalHandler {
     }
 
     // RLMixins overwrites but I only need this piece
-    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    @SubscribeEvent
     public static void onLivingUpdate(LivingEvent.LivingUpdateEvent event) {
         EntityLivingBase entity = event.getEntityLiving();
-        if(entity.getHeldItemMainhand().getItem() instanceof ItemNunchaku) return;
 
-        INunchakuCombo combo = entity.getCapability(NunchakuComboProvider.NUNCHAKUCOMBO_CAP, null);
-        if(combo != null) {
-            if(combo.getComboTime() > 0 || combo.getComboPower() > 0) {
-                combo.countDown();
+        if(entity instanceof EntityPlayer) {
+            if(ConfigHandler.compat.betterSurvival.comboTrait) {
+                if(!(entity.getHeldItemMainhand().getItem() instanceof ItemNunchaku)) {
+                    INunchakuCombo combo = entity.getCapability(NunchakuComboProvider.NUNCHAKUCOMBO_CAP, null);
+                    if(combo != null) {
+                        if(combo.getComboTime() > 0 || combo.getComboPower() > 0) {
+                            combo.countDown();
+                        }
+                    }
+                }
             }
+
+            // I would rather use LivingEntityUseItemEvent.Start but have to consider the RLMixins overwrite
+            ItemStack activeStack = entity.getActiveItemStack();
+            if(activeStack.getItem() instanceof ItemShield || activeStack.getItem().isShield(activeStack, entity)) {
+                BetterSurvivalUtil.applyActiveShieldAttributes(entity);
+            }
+        }
+
+        // TODO PR RLMixins, the original and overwrite isn't removing the right attributes
+    }
+
+    @SubscribeEvent
+    public static void onLivingEquipmentChange(LivingEquipmentChangeEvent event) {
+        EntityLivingBase entity = event.getEntityLiving();
+        if(entity.world.isRemote) return;
+        ItemStack itemStack = event.getFrom();
+        Item item = itemStack.getItem();
+
+        if(item instanceof ItemShield || item.isShield(itemStack, entity)) {
+            BetterSurvivalUtil.removeActiveShieldModifiers(entity);
+        }
+    }
+
+//    @SubscribeEvent
+//    public static void onLivingEntityUseItemStart(LivingEntityUseItemEvent.Start event) {
+//        EntityLivingBase entity = event.getEntityLiving();
+//        if(entity.world.isRemote) return;
+//        ItemStack itemStack = event.getItem();
+//        Item item = itemStack.getItem();
+//
+//        if(item instanceof ItemShield || item.isShield(itemStack, entity)) {
+//            BetterSurvivalUtil.applyActiveShieldAttributes(entity);
+//        }
+//    }
+
+    @SubscribeEvent
+    public static void onLivingEntityUseItemStop(LivingEntityUseItemEvent.Stop event) {
+        EntityLivingBase entity = event.getEntityLiving();
+        if(entity.world.isRemote) return;
+        ItemStack itemStack = event.getItem();
+        Item item = itemStack.getItem();
+
+        if(item instanceof ItemShield || item.isShield(itemStack, entity)) {
+            BetterSurvivalUtil.removeActiveShieldModifiers(entity);
         }
     }
 

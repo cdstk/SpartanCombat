@@ -102,6 +102,68 @@ public class BetterSurvivalConfig {
     @Config.Name("Bleed Potion Effect Ignores Immunity")
     public boolean disarmBleedIgnoreImmunity = true;
 
+    @Config.Comment("Makes Shield Enchantments generic traits, usable by any Shield")
+    @Config.Name("Generic Shield Trait")
+    public boolean shieldTrait = true;
+
+    @Config.Comment({
+            "Blocking Power Stats",
+            "Better Survival Shields use this for their base damage reduction amount.",
+            "Vanilla Shields use this for incoming damage reduction for mods that remove the full damage blocking.",
+            "    1st - Round Shield",
+            "    2nd - Big Shield",
+            "    3rd - All other shields"
+    })
+    @Config.Name("Shield Blocking Power")
+    public Vec3d shieldBlockingPower = new Vec3d(0.5D, 0.8D, 0.5D);
+
+    @Config.Comment({
+            "Reflection Enchantment",
+            "Scaled like the Thorns Enchantment but independent of it.",
+            "    1st - Level Multiplier for Thorns trigger chance",
+            "    2nd - Level Multiplier for Thorns damage amount",
+            "    3rd - Durability damage per trigger"
+    })
+    @Config.Name("Shield Reflection")
+    public Vec3d shieldReflection = new Vec3d(2.0D, 4.0D, 1.0D);
+
+    @Config.Comment("Portion of Blocking Power used per level of Spellproof when reducing magic damage.")
+    @Config.Name("Shield Spell Shield")
+    public float shieldSpellShield = 1.0F / 3.0F;
+
+    @Config.Comment({
+            "Shield Weight Stats",
+            "Better Survival Shields use this for their right mouse speed penalty and Weightless bonus.",
+            "Vanilla Shields only use this for Weightless Enchantment bonus",
+            "    1st - Round Shield",
+            "    2nd - Big Shield",
+            "    3rd - All other shields"
+    })
+    @Config.Name("Shield Weight")
+    public Vec3d shieldWeight = new Vec3d(1.0D, 3.0D, 3.0D);
+
+    @Config.Comment({
+            "Allows Custom Shields to be partially effective when sneaking, similar to Bedrock Edition.",
+            "This is the effectiveness compared to fully blocking.",
+            "    Reflection Enchantment will still trigger",
+            "    Projectiles will not be fully blocked",
+            "    Heavy Enchantment Knockback Resistance will not be active",
+            "Set to 0.0 to disable."
+    })
+    @Config.Name("Custom Shield Sneak Absorption")
+    public float custShieldSneak = 0.2F;
+
+    @Config.Comment({
+            "Allows Custom Shields to fully block any projectile instead of only arrows.",
+            "Vanilla does not fully block them and so triggers on hit effects such as debuffs and knockback."
+    })
+    @Config.Name("Custom Shield Block Any Projectile")
+    public boolean custShieldAnyProjectile = true;
+
+    @Config.Comment("Makes Custom Shields be considered Vanilla Shields for passive bonuses such as Enchantments")
+    @Config.Name("Custom Shield Is Shield Fix")
+    public boolean custShieldIsShield = true;
+
     @Config.Comment({
             "Battle Axe's Cleave Damage",
             "Designed to be similar to Hammer's Ground Slam",
@@ -139,15 +201,6 @@ public class BetterSurvivalConfig {
     @Config.Comment("Ground Slam will check EntityMobGriefingEvent when block crushing.")
     @Config.Name("Hammer Ground Slam Grief Fix")
     public boolean hammerGroundSlamGriefFix = true;
-
-    @Config.Comment({
-            "Fixes Hammer's Ground Slam distance check for damage and stun.",
-            "    Vanilla compares: [Distance Squared < 2 * Max Range] from a [Max Range * Max Range] area selection",
-            "Fixed compares: [Distance Squared < Max Range Squared]",
-            "This will extend the range for damage and stun beyond the block crushing area."
-    })
-    @Config.Name("Hammer Ground Slam Range Fix")
-    public boolean hammerGroundSlamRangeFix = true;
 
     @Config.Comment({
             "Hammer's Ground Slam Damage",

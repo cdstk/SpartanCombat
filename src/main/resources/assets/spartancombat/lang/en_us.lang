@@ -1,2 +1,22 @@
+# Better Survival
+item.bigshield.name=Big Combat Shield
+item.smallshield.name=Round Combat Shield
+
+mujmajnkraftsbettersurvival.bigshield.desc=Heavily reduces damage and blocks arrows.
+mujmajnkraftsbettersurvival.smallshield.desc=Moderately reduces damage and blocks arrows.
+
 mujmajnkraftsbettersurvival.hammer.desc=Can stun on hit. Stunning slam with Right-Click.
 mujmajnkraftsbettersurvival.battleaxe.desc=Can disarm on hit, bleed vulnerable. Cleave with Right-Click.
+
+enchantment.mujmajnkraftsbettersurvival.penetration=Armor Penetration
+
+enchantment.mujmajnkraftsbettersurvival.bash.desc=Increases chance to stun on hit.
+enchantment.mujmajnkraftsbettersurvival.blockpower.desc=Shields block more incoming damage.
+enchantment.mujmajnkraftsbettersurvival.disarm.desc=Increases chance to disarm on hit.
+enchantment.mujmajnkraftsbettersurvival.heavy.desc=Shield blocking grants knockback reduction.
+enchantment.mujmajnkraftsbettersurvival.penetration.desc=Damage dealt partially ignores armor.
+enchantment.mujmajnkraftsbettersurvival.range.desc=Increases arrow shoot speed and damage.
+enchantment.mujmajnkraftsbettersurvival.reflection.desc=Shield blocking causes damage to enemies when they attack you.
+enchantment.mujmajnkraftsbettersurvival.spellshield.desc=Shields block some magic damage.
+enchantment.mujmajnkraftsbettersurvival.tunneling.desc=Lets you break more blocks at once.
+enchantment.mujmajnkraftsbettersurvival.vampirism.desc=Chance to heal half a heart on hit.
