@@ -12,12 +12,14 @@ public abstract class ModLoadedUtil {
     public static final String EAGLEMIXINS_MODID = "eaglemixins";
     public static final String REACH_FIX_MODID = "reachfix";
     public static final String RLCOMBAT_MODID = "bettercombatmod";
+    public static final String SPARTAN_SHIELDS_MODID = "spartanshields";
     public static final String SPARTAN_WEAPONRY_MODID = "spartanweaponry";
 
     public static LoadedContainer betterSurvival = new LoadedContainer(BETTER_SURVIVAL_MODID);
     public static LoadedContainer eagleMixins = new LoadedContainer(EAGLEMIXINS_MODID);
     public static LoadedContainer reachFix = new LoadedContainer(REACH_FIX_MODID);
     public static LoadedContainer rlCombat = new LoadedContainer(RLCOMBAT_MODID);
+    public static LoadedContainer spartanShields = new LoadedContainer(SPARTAN_SHIELDS_MODID);
     public static LoadedContainer spartanWeaponry = new LoadedContainer(SPARTAN_WEAPONRY_MODID);
 
     // Nischhelm style

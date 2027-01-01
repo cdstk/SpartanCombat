@@ -18,6 +18,9 @@ public class CompatibilityConfig {
     @Config.Name("RLCombat")
     public RLCombatConfig rlcombat = new RLCombatConfig();
 
+    @Config.Name("Spartan Shields")
+    public SpartanShieldsConfig spartanShields = new SpartanShieldsConfig();
+
     @Config.Name("Spartan Weaponry")
     public SpartanWeaponryConfig spartanWeaponry = new SpartanWeaponryConfig();
 
@@ -45,6 +48,18 @@ public class CompatibilityConfig {
     @Config.RequiresMcRestart
     public boolean rlcombatMixinCompat = true;
 
+    @Config.Comment("Enable full compatibility with Spartan Shields")
+    @Config.Name("Mixin: Spartan Shields Compatibility (Spartan Shields)")
+    @MixinConfig.MixinToggle(lateMixin = "mixins.spartancombat.spartanshields.json", defaultValue = true)
+    @MixinConfig.CompatHandling(
+            modid = ModLoadedUtil.SPARTAN_SHIELDS_MODID,
+            desired = true,
+            reason = "Mod needed for this Mixin to properly work",
+            warnIngame = false
+    )
+    @Config.RequiresMcRestart
+    public boolean spartanShieldsMixinCompat = true;
+
     @Config.Comment("Enable full compatibility with Spartan Weaponry")
     @Config.Name("Mixin: Spartan Weaponry Compatibility (Spartan Weaponry)")
     @MixinConfig.MixinToggle(lateMixin = "mixins.spartancombat.spartanweaponry.json", defaultValue = true)
@@ -55,7 +70,7 @@ public class CompatibilityConfig {
             warnIngame = false
     )
     @Config.RequiresMcRestart
-    public boolean spartanMixinCompat = true;
+    public boolean spartanWeaponryMixinCompat = true;
 
     @Config.Comment({
             "Enable full compatibility with Better Survival",
@@ -83,6 +98,7 @@ public class CompatibilityConfig {
             reason = "Mod needed for this Mixin to properly work",
             warnIngame = false
     )
+    @Config.RequiresMcRestart
     public boolean betterSurvivalMixinTraits = true;
 
     @Config.Comment({
@@ -108,6 +124,7 @@ public class CompatibilityConfig {
             reason = "Mod needed for this Mixin to properly work",
             warnIngame = false
     )
+    @Config.RequiresMcRestart
     public boolean betterSurvivalMixinPenetration = true;
 
     @Config.Comment({
@@ -128,5 +145,28 @@ public class CompatibilityConfig {
             reason = "Mod needed for this Mixin to properly work",
             warnIngame = false
     )
+    @Config.RequiresMcRestart
     public boolean betterSurvivalMixinSpartan = true;
+
+    @Config.Comment({
+            "Allows Spartan Shield Bashing to recognize modded Knockback such as Advanced Knockback from So Many Enchantments.",
+            "RLCombat will be used to check Knockback Enchantment modifier for mainhand and offhand.",
+            "Shield Bash attack will be performed with RLCombat attacks instead of a custom immunity frame resetting punch."
+    })
+    @Config.Name("Mixin: Spartan Shields Bash With RLCombat (RLCombat/Spartan Shields)")
+    @MixinConfig.MixinToggle(lateMixin = "mixins.spartancombat.spartanshields.rlcombat.json", defaultValue = true)
+    @MixinConfig.CompatHandling(
+            modid = ModLoadedUtil.RLCOMBAT_MODID,
+            desired = true,
+            reason = "Mod needed for this Mixin to properly work",
+            warnIngame = false
+    )
+    @MixinConfig.CompatHandling(
+            modid = ModLoadedUtil.SPARTAN_SHIELDS_MODID,
+            desired = true,
+            reason = "Mod needed for this Mixin to properly work",
+            warnIngame = false
+    )
+    @Config.RequiresMcRestart
+    public boolean spartanShieldMixinRLCombat = true;
 }

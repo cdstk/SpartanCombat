@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "package": "spartancombat.mixin",
+  "refmap": "mixins.spartancombat.refmap.json",
+  "compatibilityLevel": "JAVA_8",
+  "target": "@env(DEFAULT)",
+  "minVersion": "0.8",
+  "mixinextras": {"minVersion": "0.5.0"},
+  "mixins": [
+    "spartanshields.rlcombat.PacketShieldBash_RLCombatMixin"
+  ],
+  "injectors": {
+    "maxShiftBy": 10
+  }
+}

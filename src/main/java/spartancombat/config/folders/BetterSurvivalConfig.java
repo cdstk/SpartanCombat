@@ -117,15 +117,17 @@ public class BetterSurvivalConfig {
     @Config.Name("Shield Blocking Power")
     public Vec3d shieldBlockingPower = new Vec3d(0.5D, 0.8D, 0.5D);
 
+    // TODO Consider not using Vanilla Thorns static damage method, since weak right above lvl 10
     @Config.Comment({
             "Reflection Enchantment",
             "Scaled like the Thorns Enchantment but independent of it.",
             "    1st - Level Multiplier for Thorns trigger chance",
             "    2nd - Level Multiplier for Thorns damage amount",
-            "    3rd - Durability damage per trigger"
+            "    3rd - Durability damage per trigger",
+            "Vanilla would be 1.0,1.0,1.0"
     })
     @Config.Name("Shield Reflection")
-    public Vec3d shieldReflection = new Vec3d(2.0D, 4.0D, 1.0D);
+    public Vec3d shieldReflection = new Vec3d(1.0D, 3.0D, 1.0D);
 
     @Config.Comment("Portion of Blocking Power used per level of Spellproof when reducing magic damage.")
     @Config.Name("Shield Spell Shield")

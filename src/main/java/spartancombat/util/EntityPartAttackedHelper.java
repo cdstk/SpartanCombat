@@ -81,6 +81,11 @@ public class EntityPartAttackedHelper {
     public static EntityEquipmentSlot getSlotTypeForAnyHit(DamageSource damageSource, @Nonnull Entity target) {
         if(damageSource.isExplosion()) return null; // Can't calc from DamageSource
 
+        // TODO Look into if this is useful, currently only looks to save 1 vector
+//        if(damageSource.getDamageLocation() != null) {
+//
+//        }
+
         // Definitely Projectile
         if(damageSource.getImmediateSource() instanceof IProjectile
                 || damageSource.getTrueSource() instanceof IProjectile

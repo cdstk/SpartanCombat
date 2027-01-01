@@ -12,6 +12,7 @@ import spartancombat.compat.ModLoadedUtil;
 import spartancombat.compat.bettersurvival.BetterSurvivalHandler;
 import spartancombat.compat.bettersurvival.RLCombatBetterSurvivalHandler;
 import spartancombat.compat.rlcombat.RLCombatHandler;
+import spartancombat.compat.spartanshields.SpartanShieldsHandler;
 import spartancombat.compat.spartanweaponry.RLCombatSpartanHandler;
 import spartancombat.compat.spartanweaponry.SpartanWeaponryHandler;
 import spartancombat.config.ConfigHandler;
@@ -47,6 +48,8 @@ public class SpartanCombat {
         registerIfModsPresent(RLCombatBetterSurvivalHandler.class, ModLoadedUtil.betterSurvival, ModLoadedUtil.rlCombat);
 
         registerIfModsPresent(RLCombatHandler.class, ModLoadedUtil.rlCombat);
+
+        registerIfModsPresent(SpartanShieldsHandler.class, ModLoadedUtil.spartanShields);
 
         registerIfModsPresent(SpartanWeaponryHandler.class, ModLoadedUtil.spartanWeaponry);
         registerIfModsPresent(RLCombatSpartanHandler.class, ModLoadedUtil.spartanWeaponry, ModLoadedUtil.rlCombat);
